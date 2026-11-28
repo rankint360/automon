@@ -1,0 +1,11 @@
+.sites-local/
+.env
+.env.*
+__pycache__/
+*.zip
+*.tar
+*.tar.gz
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.log

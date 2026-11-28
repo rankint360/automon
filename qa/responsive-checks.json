@@ -1,0 +1,42 @@
+[
+  {
+    "path": "/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/integrations/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/integrations/google-sheets/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/workflows/qualify-incoming-leads/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/pricing/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/signup/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/app/editor/new/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/app/settings/",
+    "viewport": 390,
+    "width": 375
+  }
+]

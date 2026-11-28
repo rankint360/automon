@@ -1,0 +1,77 @@
+[
+  {
+    "file": "assets/regular.woff2",
+    "source": "https://n8n.io/assets/fonts/baumer/uniwidth/n8n-baumer-uniwidth-regular.woff2",
+    "sha256": "378bc95292b934981093f305a6a104e541eb912abd4391a01b490d4d3939b655"
+  },
+  {
+    "file": "assets/medium.woff2",
+    "source": "https://n8n.io/assets/fonts/baumer/uniwidth/n8n-baumer-uniwidth-medium.woff2",
+    "sha256": "97a53bf0e36c40ece9b47833aa0ffbd3f8d2d4d6c206b6d50195c9529fffa1d7"
+  },
+  {
+    "file": "assets/mono.woff2",
+    "source": "https://n8n.io/assets/fonts/baumer/uniwidth/n8n-baumer-mono-regular.woff2",
+    "sha256": "c7782c379fd5dab42cb739f7b5386a4339a4febd483836cbc9727bd4e2dc7070"
+  },
+  {
+    "file": "assets/google-sheets.svg",
+    "source": "https://n8n.io/nodes/google-sheets.svg",
+    "sha256": "292b172d5194ee1dfbf92e1037bb421e0b03528a6d0abbfe2536c98bc2cd8975"
+  },
+  {
+    "file": "assets/slack.svg",
+    "source": "https://n8n.io/nodes/slack.svg",
+    "sha256": "ab55ca53fee67ef6dad1b22137eb360a6016dd6c5779dd7ca692034605c98d78"
+  },
+  {
+    "file": "assets/openai.svg",
+    "source": "https://n8n.io/nodes/openai.svg",
+    "sha256": "96e9112b9728cc88be247121c2a5896eeaf67b6ff8e43a45c69bcedf20f78814"
+  },
+  {
+    "file": "assets/gmail.svg",
+    "source": "https://n8n.io/nodes/gmail.svg",
+    "sha256": "08c3650190fa87f8715d413d8b3fb84aefbb8be451bdd5adbbb3de96a09dc440"
+  },
+  {
+    "file": "assets/notion.svg",
+    "source": "https://n8n.io/nodes/notion.svg",
+    "sha256": "026cad6e094f23dd0d456dfb98adaa8832bcc539ad88f5c32958d259fa9f1921"
+  },
+  {
+    "file": "assets/airtable.svg",
+    "source": "https://n8n.io/nodes/airtable.svg",
+    "sha256": "7eb7cbdaa8f50471171dfbb10a632d521faaf41d17d94482eea27337f2905512"
+  },
+  {
+    "file": "assets/github.svg",
+    "source": "https://n8n.io/nodes/github.svg",
+    "sha256": "245f1230d733d995d4eb9ff0ea998bb7414f27395d6e51033a7fd7643d694b65"
+  },
+  {
+    "file": "assets/telegram.svg",
+    "source": "https://n8n.io/nodes/telegram.svg",
+    "sha256": "20080e9badcfd9cc37b2813ef9f07992490ae1f7fa5c5575f528d259de162efa"
+  },
+  {
+    "file": "assets/postgres.svg",
+    "source": "https://n8n.io/nodes/postgres.svg",
+    "sha256": "f533f1d2709857fbc024c1dc60165dda8c27719c28074df7fb0188ba09138d70"
+  },
+  {
+    "file": "assets/http-request.svg",
+    "source": "https://n8n.io/nodes/http-request.svg",
+    "sha256": "e88e3e0a077757d4b0a45e84e272e11893cbbf8bedd89cf085cb9377cfde0b77"
+  },
+  {
+    "file": "assets/google-drive.svg",
+    "source": "https://n8n.io/nodes/google-drive.svg",
+    "sha256": "f12f3a186006bbc28d59c8902d393efde9292e738f6404ad969ac134315f3d8b"
+  },
+  {
+    "file": "assets/webhook.svg",
+    "source": "https://n8n.io/nodes/webhook.svg",
+    "sha256": "243915c612fc673524bdd5f801536a5ea55e83d2e920e124afc1db9451ab6b8c"
+  }
+]

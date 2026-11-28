@@ -1,0 +1,19 @@
+{
+  "tested_against": "http://127.0.0.1:4180/",
+  "checks": {
+    "integration_search": "passed",
+    "empty_search_and_reset": "passed",
+    "category_filter": "passed",
+    "workflow_detail_to_editor": "passed",
+    "invalid_json_rejection": "passed",
+    "step_configuration_edit": "passed",
+    "save_and_reload_persistence": "passed",
+    "add_and_reorder_step": "passed",
+    "blueprint_structure_validation_and_history": "passed",
+    "json_export_import_round_trip": "passed",
+    "recoverable_archive_and_restore": "passed",
+    "unsaved_change_save_before_navigation": "passed"
+  },
+  "browser_errors_during_main_flow": [],
+  "limits": "No authentication, external connector, payment or workflow execution services are connected."
+}
