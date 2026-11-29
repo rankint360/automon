@@ -10,7 +10,7 @@ POST /api/internal/scheduler/tick dispatches up to five due schedules; GET /api/
 
 **Before changing audience, disable PRIVATE_SCHEDULER_ENABLED, publish, then replace this shared writer with independently verified service authentication.** Do not expose the Worker on another ingress that bypasses Sites dispatch.
 
-Each tick uses atomic 180-second leases, unique schedule/slot fire records and stable execution idempotency keys. Missed intervals coalesce into one execution, then next_run advances into the future. Work stops selecting additional jobs after 20 seconds. Missing/archived workflows disable their schedule; pending execution can retry. External writes have no automatic retry. This is a bounded best-effort service, not a durable queue or precision cron system.
+Each tick uses atomic 180-second leases, unique schedule/slot fire records and stable execution idempotency keys. Missed intervals coalesce into one execution, then next_run advances into the future. Work stops selecting additional jobs after 20 seconds. Missing/archived workflows disable their schedule; pending execution can retry. External writes have no automatic retry. Due schedules now enqueue immutable workflow snapshots. The same tick drains persisted queue jobs and eligible retries (see WORKFLOW_DELIVERY.md); completed counts here mean accepted scheduled deliveries, not terminal execution success. Pausing a schedule does not cancel a job already enqueued. Timing remains best effort, without a precision cron guarantee.
 
 ## Unattended cloud task
 

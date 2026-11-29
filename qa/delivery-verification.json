@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-28",
+  "sourceCommit": "b47afbdf5dbd6edc4ad04f1512749c505adc8cba",
+  "deployment": {
+    "id": "appgdep_6b0bba7e31908191a032b5789cba4ee6",
+    "project_id": "appgprj_6b0ad63ac628819199bd5a1e81738b4c",
+    "title": "Flow — Automation Platform",
+    "version_id": "appgprj_6b0ad63ac628819199bd5a1e81738b4c~appgver_bce4f79efc048191b42d80d25a89588a",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://flow-platform-launch-jv.mah-malik-0485.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b0addb0b2d0819195d8984454c37f3b",
+    "failure_message": null,
+    "env_set_revision": 1,
+    "updated_at": "2026-11-29T05:39:32.955884+00:00"
+  },
+  "tables": [
+    "connections",
+    "credentials",
+    "execution_steps",
+    "executions",
+    "oauth_states",
+    "queue_attempts",
+    "queue_jobs",
+    "rate_limits",
+    "schedule_fires",
+    "scheduler_ticks",
+    "schedules",
+    "users",
+    "validations",
+    "webhook_endpoints",
+    "webhook_events",
+    "workflows",
+    "workspaces"
+  ],
+  "tests": {
+    "passed": 84,
+    "newDeliveryTests": 22,
+    "externalProviders": "mocked"
+  },
+  "browser": {
+    "environment": "loopback identity simulation",
+    "webhook": "Created paused, enabled, paused and verified after reload",
+    "queuedRun": "Three persisted steps; approved Ada only and stage ready",
+    "consoleErrors": 0,
+    "mobileViewport": 390,
+    "horizontalOverflow": false
+  },
+  "hosted": {
+    "tickPostStatus": 200,
+    "heartbeatReadStatus": 200,
+    "matchingHeartbeat": true,
+    "completed": 0,
+    "failed": 0,
+    "serviceAccountStateStatus": 401,
+    "serviceWebhookManagementStatus": 401,
+    "missingReceiverStatus": 404,
+    "webhookPageStatus": 200
+  },
+  "automation": {
+    "id": "Automation_61a1d609e2348191b47e2cd634b60395",
+    "enabled": true,
+    "reused": true,
+    "cadence": "hourly best effort",
+    "unattendedRunObserved": false
+  },
+  "limits": {
+    "liveHostedSignedInQueueRun": false,
+    "liveExternalWebhookDelivery": false,
+    "publicIngress": "not enabled; owner-private gate preserved",
+    "billing": "parked"
+  }
+}

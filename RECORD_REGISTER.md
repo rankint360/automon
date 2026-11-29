@@ -107,3 +107,18 @@ Historical entries above describe earlier delivery states. Current capability an
 | REG-029 | 2026-11-28 | Published connector/scheduler source 62968c4c97a91c4db1e087a2595526b3ff7fde14 with environment revision 1 | Deployment succeeded; all 13 D1 tables verified; live tick/readback matched; service-only account access rejected with 401 |
 | REG-030 | 2026-11-28 | Enabled hourly Sites dispatcher Automation_61a1d609e2348191b47e2cd634b60395 | First scheduled run 21:00:43 PST; unattended run not yet observed; at most five due jobs/tick; owner-private audience enforced by task |
 | REG-031 | 2026-11-28 | Delivered relevant source, generated assets, migration, tests and evidence to GitHub | 62 tests pass; no credentials/local database included; live provider authorization and billing remain pending |
+
+## Workflow delivery update — 2026-11-28
+
+| Record | Change | Verification / boundary |
+| --- | --- | --- |
+| REG-032 | Added append-only migration and D1 jobs/attempts, immutable snapshots, atomic leases/checkpoints and fencing | Restart, concurrent delivery, stale-worker and crash-after-effect recovery tests pass |
+| REG-033 | Added bounded read retries/backoff, failed-step resumption and cooperative cancellation | Exhaustion/manual retry and cancel-before/during-provider tests pass; uncertain writes enter needs_review without replay |
+| REG-034 | Added signed webhook endpoints and atomic event enqueue | Encrypted one-time keys, ownership/expiry/body limits, concurrent deduplication and exact-byte replay conflict tests pass; Site audience remains private |
+| REG-035 | Added Webhooks route and queue-aware execution UI | 46 routes (22 core + 15 tools + 9 workflows); local webhook pause persists and queued three-step output verified; no console errors; 390px layouts fit |
+| REG-036 | Updated architecture, setup, limits and contributor instructions; billing parked | All 84 tests pass; live third-party delivery/authorization remains unverified; hosted rollout and GitHub delivery follow |
+
+Historical entries above describe their delivery dates. Current capabilities and limits are in STATUS.md and docs/WORKFLOW_DELIVERY.md.
+
+| REG-037 | 2026-11-28 21:39 PST | Published workflow delivery source b47afbdf5dbd6edc4ad04f1512749c505adc8cba | Deployment succeeded; all 17 D1 tables verified; tick heartbeat matched; account/management access rejected service-only caller |
+| REG-038 | 2026-11-28 | Delivered all relevant code, migrations, generated build, tests and updated records to GitHub | 84 tests pass, local queued UI output verified; owner-private audience preserved and existing hourly dispatcher reused; public provider ingress/live external verification remain pending |

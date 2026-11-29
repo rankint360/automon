@@ -1,3 +1,4 @@
+import { deliveryAPI, receiveWebhook, enqueueWorkflow, drainQueue } from './delivery.mjs';
 import { serviceAPI, executeExternal, runtimeConnectorOps } from './services.mjs';
 // Hosted identity is injected by Sites dispatch. Never expose this Worker directly
 // through a second ingress that accepts caller-supplied identity headers.
@@ -13,7 +14,7 @@ const json=(v,status=200)=>new Response(JSON.stringify(v),{status,headers:{'Cont
 const text=(v,max=120)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const identifier=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(v);
 const parse=s=>JSON.parse(s);
-export const runtimeOperations={'manual':['Receive input'],'set-fields':['Set fields'],'filter-items':['Filter items']};
+export const runtimeOperations={'webhook':['Receive a request'],'manual':['Receive input'],'set-fields':['Set fields'],'filter-items':['Filter items']};
 function inspectJSON(v,depth=0){
   if(depth>20)fail(400,'JSON_TOO_DEEP','JSON may be at most 20 levels deep.');
   if(v&&typeof v==='object')for(const [key,value] of Object.entries(v)){
@@ -23,11 +24,11 @@ function inspectJSON(v,depth=0){
 }
 function noSecrets(v){
   if(v&&typeof v==='object')for(const [key,value] of Object.entries(v)){
-    if(/^(?:password|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|client[_-]?secret)$/i.test(key))fail(400,'SECRET_IN_CONFIG','Store credentials in a future credential service, not workflow configuration.');
+    if(/^(?:password|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|client[_-]?secret)$/i.test(key))fail(400,'SECRET_IN_CONFIG','Store credentials in the encrypted vault, not workflow configuration.');
     noSecrets(value);
   }
 }
-export async function readJSON(request,limit=524288){
+export async function readJSON(request,limit=524288,rawResult=null){
   if(!(request.headers.get('content-type')||'').toLowerCase().startsWith('application/json'))fail(415,'JSON_REQUIRED','Send application/json.');
   const reader=request.body?.getReader();if(!reader)fail(400,'JSON_REQUIRED','A JSON body is required.');
   let size=0,chunks=[];
@@ -36,7 +37,7 @@ export async function readJSON(request,limit=524288){
   const combined=new Uint8Array(size);let pos=0;for(const chunk of chunks){combined.set(chunk,pos);pos+=chunk.length;}
   let value;try{value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(combined));}catch{fail(400,'INVALID_JSON','Request must contain valid UTF-8 JSON.');}
   if(!object(value))fail(400,'OBJECT_REQUIRED','The request body must be a JSON object.');
-  inspectJSON(value);return value;
+  inspectJSON(value);if(rawResult)rawResult.bytes=combined;return value;
 }
 export function identity(request){
   const id=request.headers.get('oai-authenticated-user-id');
@@ -63,7 +64,7 @@ async function limitRate(db,user,kind,limit){
   const row=await db.prepare('INSERT INTO rate_limits(owner_id,bucket,used) VALUES(?,?,1) ON CONFLICT(owner_id,bucket) DO UPDATE SET used=used+1 RETURNING used').bind(user,bucket).first();
   if(row.used>limit)fail(429,'RATE_LIMIT','Too many requests. Try again in a minute.');
   // Expired rate counters contain no product records.
-  await db.prepare('DELETE FROM rate_limits WHERE owner_id=? AND bucket NOT LIKE ? AND bucket NOT LIKE ?').bind(user,'run:'+Math.floor(Date.now()/60000),'write:'+Math.floor(Date.now()/60000)).run();
+  await db.prepare("DELETE FROM rate_limits WHERE owner_id=? AND (bucket LIKE 'run:%' OR bucket LIKE 'write:%') AND bucket NOT LIKE ? AND bucket NOT LIKE ?").bind(user,'run:'+Math.floor(Date.now()/60000),'write:'+Math.floor(Date.now()/60000)).run();
 }
 function checkWorkflow(w){
   if(!object(w)||!identifier(w.id)||!text(w.name)||!Array.isArray(w.nodes)||w.nodes.length>25)fail(400,'INVALID_WORKFLOW','A workflow needs a valid ID, name and at most 25 steps.');
@@ -119,7 +120,7 @@ function bounded(value,limit=65536){if(bytes(value)>limit)throw Error('Step outp
 export function executeNode(node,input){
   if(!runtimeOperations[node.app]?.includes(node.operation))throw Error('Connector is not executable yet: '+node.app);
   const p=node.parameters;
-  if(node.app==='manual')return bounded(structuredClone(input));
+  if(node.app==='manual'||node.app==='webhook')return bounded(structuredClone(input));
   if(node.app==='set-fields'){
     if(!object(p.fields)||Object.keys(p.fields).length>100)throw Error('Set fields requires a fields object with at most 100 fields.');
     const output=p.keepInput&&object(input)?structuredClone(input):{};
@@ -159,9 +160,9 @@ export async function executeConnectedWorkflow(env,owner,workflow,input){
 }
 async function runDetail(db,user,id){
   const r=await db.prepare('SELECT * FROM executions WHERE owner_id=? AND id=?').bind(user,id).first();if(!r)fail(404,'NOT_FOUND','Execution not found.');
-  if(r.status==='running'&&Date.now()-Date.parse(r.started_at)>120000){r.finished_at=now();await db.prepare("UPDATE executions SET status='failed',finished_at=?,error='Execution was interrupted before completion.' WHERE owner_id=? AND id=? AND status='running'").bind(r.finished_at,user,id).run();r.status='failed';r.error='Execution was interrupted before completion.';}
+  if(r.status==='running'&&!await db.prepare('SELECT id FROM queue_jobs WHERE owner_id=? AND id=?').bind(user,id).first()&&Date.now()-Date.parse(r.started_at)>120000){r.finished_at=now();await db.prepare("UPDATE executions SET status='failed',finished_at=?,error='Execution was interrupted before completion.' WHERE owner_id=? AND id=? AND status='running'").bind(r.finished_at,user,id).run();r.status='failed';r.error='Execution was interrupted before completion.';}
   const steps=await db.prepare('SELECT * FROM execution_steps WHERE owner_id=? AND execution_id=? ORDER BY step_index').bind(user,id).all();
-  return {...runSummary(r),input:parse(r.input_json),output:r.output_json?parse(r.output_json):null,steps:steps.results.map(s=>({...s,input:parse(s.input_json),output:s.output_json?parse(s.output_json):null,input_json:undefined,output_json:undefined,owner_id:undefined,execution_id:undefined}))};
+  return {...runSummary(r),input:parse(r.input_json),queued:Boolean(await db.prepare('SELECT id FROM queue_jobs WHERE owner_id=? AND id=?').bind(user,id).first()),output:r.output_json?parse(r.output_json):null,steps:steps.results.map(s=>({...s,input:parse(s.input_json),output:s.output_json?parse(s.output_json):null,input_json:undefined,output_json:undefined,owner_id:undefined,execution_id:undefined}))};
 }
 async function startRun(db,user,workflowId,body,key,env={DB:db}){
   if(!identifier(key))fail(400,'IDEMPOTENCY_REQUIRED','Send a valid Idempotency-Key header.');
@@ -184,7 +185,8 @@ export async function handleAPI(request,env){
   try{
     // This shared updater relies on the verified owner-private Sites gate and an
     // explicit server flag. Never enable it on a public/shared-audience deployment.
-    if(path.startsWith('/api/internal/scheduler/')){if(!env.DB)fail(503,'DATABASE_UNAVAILABLE','Database is unavailable.');const shared=await serviceAPI(request,env,null,{readJSON,startRun:(db,user,w,b,k)=>startRun(db,user,w,b,k,env)});if(shared)return shared;}
+    if(path.startsWith('/api/hooks/')){if(!env.DB)fail(503,'DATABASE_UNAVAILABLE','Database unavailable.');return await receiveWebhook(request,env,readJSON);}
+    if(path.startsWith('/api/internal/scheduler/')){if(!env.DB)fail(503,'DATABASE_UNAVAILABLE','Database is unavailable.');const shared=await serviceAPI(request,env,null,{readJSON,startRun:async(db,user,w,b,k)=>{const queued=await enqueueWorkflow(env,user,w,b,k);return {...queued,status:'queued'};}});if(shared){if(path.endsWith('/tick'))await drainQueue(env,executeNode);return shared;}}
     csrf(request);const user=identity(request);
     if(path==='/api/me'&&request.method==='GET')return json({user,authentication:'sites-chatgpt',storage:env.DB?'d1':'unavailable',runtimeOperations:{...runtimeOperations,...runtimeConnectorOps}});
     if(!user)fail(401,'SIGN_IN_REQUIRED','Sign in with ChatGPT to access your workspace.');
@@ -194,10 +196,11 @@ export async function handleAPI(request,env){
       if(!['GET','HEAD'].includes(request.method))await limitRate(env.DB,user.id,'write',60);
       const service=await serviceAPI(request,env,user,{readJSON,startRun:(db,u,w,b,k)=>startRun(db,u,w,b,k,env)});if(service)return service;
     }
+    if(/^\/api\/(webhooks|queue|runs\/[^/]+\/(queue|cancel|retry)|workflows\/[^/]+\/enqueue)(\/|$)/.test(path)){if(!['GET','HEAD'].includes(request.method))await limitRate(env.DB,user.id,'write',60);const delivery=await deliveryAPI(request,env,user,{readJSON,executeCore:executeNode});if(delivery)return delivery;}
     if(path==='/api/state'&&request.method==='GET')return json(await loadState(env.DB,user));
     if(path==='/api/state'&&request.method==='PUT'){await limitRate(env.DB,user.id,'write',60);return json(await writeState(env.DB,user,await readJSON(request)));}
     if(path==='/api/runs'&&request.method==='GET'){
-      await env.DB.prepare("UPDATE executions SET status='failed',finished_at=?,error='Execution was interrupted before completion.' WHERE owner_id=? AND status='running' AND started_at<?").bind(now(),user.id,new Date(Date.now()-120000).toISOString()).run();
+      await env.DB.prepare("UPDATE executions SET status='failed',finished_at=?,error='Execution was interrupted before completion.' WHERE owner_id=? AND status='running' AND started_at<? AND NOT EXISTS(SELECT 1 FROM queue_jobs WHERE queue_jobs.owner_id=executions.owner_id AND queue_jobs.id=executions.id)").bind(now(),user.id,new Date(Date.now()-120000).toISOString()).run();
       const rows=await env.DB.prepare('SELECT id,workflow_id,workflow_name,status,started_at,finished_at,error FROM executions WHERE owner_id=? ORDER BY started_at DESC LIMIT 100').bind(user.id).all();return json({runs:rows.results.map(runSummary)});
     }
     let match=path.match(/^\/api\/runs\/([a-zA-Z0-9_-]{1,100})$/);if(match&&request.method==='GET')return json(await runDetail(env.DB,user.id,match[1]));
@@ -209,9 +212,9 @@ export async function handleAPI(request,env){
     return json({error:{code:'SERVICE_ERROR',message:'The service could not complete this request.',requestId}},503);
   }
 }
-export default {async fetch(request,env){
+export default {async fetch(request,env,ctx){
   const url=new URL(request.url);
-  if(url.pathname.startsWith('/api/'))return handleAPI(request,env);
+  if(url.pathname.startsWith('/api/')){const response=await handleAPI(request,env);if(response.status===202&&ctx?.waitUntil&&(url.pathname.startsWith('/api/hooks/')||url.pathname.endsWith('/enqueue')||url.pathname.endsWith('/retry'))){const user=identity(request),result=await response.clone().json();if(result.id)ctx.waitUntil(drainQueue(env,executeNode,{id:result.id,...(user?{owner:user.id}:{})}));}return response;}
   if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
   const assets=typeof STATIC_ASSETS==='undefined'?{}:STATIC_ASSETS;
   let path=url.pathname,entry=assets[path]||assets[path.replace(/\/$/,'')+'/index.html'];

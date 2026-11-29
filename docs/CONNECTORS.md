@@ -41,5 +41,5 @@ OAuth state is random, hashed in storage, owner-bound, expires after ten minutes
 
 The catalog includes example node parameters. Safe $path mappings read own properties from previous output; no code is evaluated. Token secret uses access_token; PostgREST also needs base_url. Fixed provider adapters reject unexpected origins. Arbitrary SQL and private/local URLs are rejected. Redirects are rejected, requests time out after ten seconds, responses cap at 64 KB, and external writes are not automatically retried. Provider error bodies/URLs are omitted. Known token strings are redacted from stored outputs.
 
-Inbound webhooks remain deferred. Do not describe a scheduled poll as a webhook. No third-party accounts or real credentials were created for testing.
+Signed inbound receiver and durable execution are implemented; see WORKFLOW_DELIVERY.md. The private Site gate still requires approved ingress for internet providers. Do not describe a scheduled poll as a webhook. No third-party accounts or real credentials were created for testing.
 

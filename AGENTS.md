@@ -16,3 +16,6 @@
 
 - Before expanding the Sites audience, disable PRIVATE_SCHEDULER_ENABLED and replace the private shared writer with verified service authentication. Preserve existing vault key versions.
 - Run both backend.test.mjs and services.test.mjs for vault, adapter or scheduling changes. Billing remains parked until the user resumes it.
+
+- Run tests/delivery.test.mjs with the backend and service suites for queue/webhook/recovery changes. Preserve immutable queued snapshots, fenced checkpoints and review-required outcomes after uncertain external writes. Never claim exactly-once provider effects.
+- Keep internet webhook reachability distinct from receiver implementation: preserve the owner-private Site gate and never share its service bearer with third-party providers.

@@ -2,7 +2,7 @@
 
 A focused automation-platform website with authenticated database workspaces and a bounded workflow runner, using the downloaded n8n design reference. **Flow** is the configurable working brand.
 
-**21 core launch routes + 15 generated tool details + 9 generated workflow details.**
+**22 core launch routes + 15 generated tool details + 9 generated workflow details.**
 
 - [Current status and production blockers](STATUS.md)
 - [Record Register and page inventory](RECORD_REGISTER.md)
@@ -16,7 +16,7 @@ Requires Python 3.12+ and Node.js 24.14+ for built-in SQLite. No package install
 python build.py
 python check.py
 node --check src/app.js
-node --test --test-isolation=none tests/backend.test.mjs tests/services.test.mjs
+node --test --test-isolation=none tests/backend.test.mjs tests/services.test.mjs tests/delivery.test.mjs
 node scripts/dev.mjs
 ```
 
@@ -47,7 +47,7 @@ Managed ChatGPT authentication, account-scoped SQL storage, revision-checked ato
 
 Read [docs/BACKEND.md](docs/BACKEND.md) for API, trust boundary, migrations, limits and tests. Production uses Sites-managed D1/identity; local development uses separate SQLite and explicit identity simulation.
 
-Encrypted credential storage, 11 connector adapters, OAuth/refresh and interval scheduling are implemented. See [connector setup](docs/CONNECTORS.md) and [scheduler operations](docs/SCHEDULER.md). Live provider authorization remains unverified. Billing is parked by user request; queues, inbound webhooks, shared teams and email delivery remain pending. This is not a commercially complete platform. Earlier local blueprints are not silently uploaded; import an export explicitly.
+Encrypted credential storage, 11 connector adapters, OAuth/refresh and interval scheduling are implemented. See [connector setup](docs/CONNECTORS.md) and [scheduler operations](docs/SCHEDULER.md). Live provider authorization remains unverified. Billing is parked by user request; durable queueing, retries, cancellation and signed inbound webhook receivers are now implemented. See [workflow delivery](docs/WORKFLOW_DELIVERY.md) for recovery semantics and private-ingress limits. Shared teams and email delivery remain pending. This is not a commercially complete platform. Earlier local blueprints are not silently uploaded; import an export explicitly.
 
 The reference archive and runtime data are excluded from GitHub. Downloaded fonts/icons retain source attribution in asset-provenance.json.
 

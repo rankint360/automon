@@ -1,0 +1,12 @@
+[
+  {
+    "path": "/app/executions/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/app/webhooks/",
+    "viewport": 390,
+    "width": 375
+  }
+]

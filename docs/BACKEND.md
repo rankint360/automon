@@ -10,7 +10,7 @@ Local development strips supplied identity headers and injects a fixed simulated
 
 ## Storage and concurrency
 
-The D1 binding is DB. The schema-only migrations start with `drizzle/0000_backend.sql` and append `drizzle/0001_connectors_schedules.sql`, indexed by `drizzle/meta/_journal.json`. Sites applies hosted migrations during publication. The local adapter applies migrations to a separate SQLite database. Request handling never creates/alters tables.
+The D1 binding is DB. The schema-only migrations start with `drizzle/0000_backend.sql` and append `drizzle/0001_connectors_schedules.sql` and `drizzle/0002_workflow_delivery.sql`, indexed by `drizzle/meta/_journal.json`. Sites applies hosted migrations during publication. The local adapter applies migrations to a separate SQLite database. Request handling never creates/alters tables.
 
 Tables: users, workspaces, workflows, validations, connections, executions, execution_steps and rate_limits. Records are keyed by authenticated owner. Execution history is separate from editable workspace snapshots.
 
@@ -41,7 +41,7 @@ Eleven adapter types execute through the encrypted vault; see CONNECTORS.md. Uns
 
 ## Run semantics and bounds
 
-Runs are synchronous and bounded, triggered manually or by a due schedule. A running row is saved before processing; terminal state and steps commit in a batch. Repeating a key/input returns the same run. Reusing a key with different workflow/input returns 409. Interrupted rows become failed on later reads after two minutes. There is no background queue or automatic retry.
+Runs are synchronous and bounded, triggered manually or by a due schedule. A running row is saved before processing; terminal state and steps commit in a batch. Repeating a key/input returns the same run. Reusing a key with different workflow/input returns 409. Interrupted rows become failed on later reads after two minutes. This describes the legacy synchronous API. New UI/scheduled/webhook runs use the durable queue, checkpoints, bounded retries and cooperative cancellation described in WORKFLOW_DELIVERY.md. Queue-owned runs are excluded from legacy stale-run finalization.
 
 Limits: 25 steps, 64 KB input, 64 KB step output, 256 KB aggregate data, 10 new runs/account/minute and 60 workspace writes/account/minute. Snapshots are at most 512 KB, 100 workflows, 200 validations and 100 planning labels. Node configuration is capped at 16 KB; reserved object keys and credential-shaped configuration keys are rejected. These are application limits, not provider-quota claims.
 
@@ -57,7 +57,7 @@ node scripts/dev.mjs
 Open the printed loopback URL and use the explicit development sign-in simulation. Local records are in ignored `.local/development.sqlite3`, separate from hosted D1.
 
 ```sh
-node --test --test-isolation=none tests/backend.test.mjs tests/services.test.mjs
+node --test --test-isolation=none tests/backend.test.mjs tests/services.test.mjs tests/delivery.test.mjs
 node --check src/app.js
 node --check worker/runtime.mjs
 python check.py
@@ -65,4 +65,4 @@ python check.py
 
 The build embeds static assets in dist/server/index.js. It excludes the identity simulator, runtime database and user data. Preserve Sites project identity and audience when publishing.
 
-Credentials, OAuth and external adapters are described in CONNECTORS.md; schedule APIs and the private dispatcher in SCHEDULER.md. New tables: credentials, oauth_states, schedules, schedule_fires and scheduler_ticks. Billing is parked. Durable queues, inbound webhooks, shared teams, email delivery, commercial policies and final data-retention operations remain future work. Track hosted verification in STATUS.md.
+Credentials, OAuth and external adapters are described in CONNECTORS.md; schedule APIs and the private dispatcher in SCHEDULER.md. New tables: credentials, oauth_states, schedules, schedule_fires and scheduler_ticks. Billing is parked. Queue jobs/attempts, signed webhook endpoints/events, retries and cancellation are implemented in delivery.mjs and documented in WORKFLOW_DELIVERY.md. Shared teams, email delivery, commercial policies and final data-retention operations remain future work. Track hosted verification in STATUS.md.

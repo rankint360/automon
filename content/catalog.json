@@ -196,13 +196,13 @@
       "id": "webhook",
       "name": "Webhook",
       "category": "Development",
-      "description": "Inbound webhooks need a public authenticated ingress. This trigger remains deferred.",
+      "description": "Receive signed JSON events and enqueue a saved workflow. Private hosting still requires approved service access.",
       "actions": [
-        "Receive a request",
-        "Read its payload",
-        "Return a response"
+        "Receive a request"
       ],
-      "auth": "Configured per endpoint"
+      "auth": "HMAC-SHA256 signature and timestamp",
+      "runtime": true,
+      "parameterExample": {}
     },
     {
       "id": "manual",
