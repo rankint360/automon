@@ -2,7 +2,7 @@
 
 A focused automation-platform website with authenticated database workspaces and a bounded workflow runner, using the downloaded n8n design reference. **Flow** is the configurable working brand.
 
-**22 core launch routes + 15 generated tool details + 9 generated workflow details.**
+**24 core launch routes + 15 generated tool details + 9 generated workflow details.**
 
 - [Current status and production blockers](STATUS.md)
 - [Record Register and page inventory](RECORD_REGISTER.md)
@@ -16,7 +16,7 @@ Requires Python 3.12+ and Node.js 24.14+ for built-in SQLite. No package install
 python build.py
 python check.py
 node --check src/app.js
-node --test --test-isolation=none tests/backend.test.mjs tests/services.test.mjs tests/delivery.test.mjs
+node --test --test-isolation=none tests/backend.test.mjs tests/services.test.mjs tests/delivery.test.mjs tests/launch.test.mjs
 node scripts/dev.mjs
 ```
 
@@ -54,3 +54,7 @@ The reference archive and runtime data are excluded from GitHub. Downloaded font
 ## Change tracking
 
 For every update, append an entry to [RECORD_REGISTER.md](RECORD_REGISTER.md) and refresh [STATUS.md](STATUS.md), including verification and limitations. Do not describe an implemented screen as an operational backend service.
+
+## Launch controls
+
+Conditional steps, workspace backup/restore, paginated run export, retention, workspace deletion/restart, account operations and persisted support conversations are implemented. See [launch scope and configuration](docs/LAUNCH.md). The public name remains undecided, billing is parked and the Site remains owner-private. The recorded flow matrix distinguishes browser checks, isolated API tests and live-provider/hosted-login checks still pending.

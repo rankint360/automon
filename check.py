@@ -31,7 +31,7 @@ if qa.exists():
         for link in check['links']:
             parsed=urlsplit(link)
             if parsed.scheme or parsed.netloc or not parsed.path:continue
-            assert parsed.path in routes,(check['path'],link)
+            assert parsed.path in routes or parsed.path in ['/signin-with-chatgpt','/signout-with-chatgpt'],(check['path'],link)
             link_count+=1
 print(json.dumps({'routes':len(routes),'integrations':len(apps),'blueprints':len(data['workflows']),
                   'rendered_internal_links_checked':link_count,'asset_hashes_verified':15,

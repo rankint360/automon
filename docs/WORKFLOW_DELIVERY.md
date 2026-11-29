@@ -49,3 +49,7 @@ The existing Site remains owner-private. Internet providers cannot directly reac
 ## Verification
 
 tests/delivery.test.mjs covers persisted recovery, concurrent claims, checkpoints, retry exhaustion/manual resumption, cancellation before/during a write, stale-worker fencing, crash-after-effect review, signature/expiry/body limits, exact-byte replay conflicts and concurrent webhook deduplication. Provider failures/effects are mocked. See STATUS.md for hosted evidence and remaining live-account limits.
+
+## Launch-control extension
+
+Optional node.when guards evaluate the preceding payload and save skipped checkpoints without calling external providers. A deleted workspace receipt blocks new jobs and silent account recreation. Terminal-history retention may remove execution deduplication records after the selected period; keep event IDs unique across that boundary. See LAUNCH.md for exact data and support contracts.

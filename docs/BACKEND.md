@@ -57,7 +57,7 @@ node scripts/dev.mjs
 Open the printed loopback URL and use the explicit development sign-in simulation. Local records are in ignored `.local/development.sqlite3`, separate from hosted D1.
 
 ```sh
-node --test --test-isolation=none tests/backend.test.mjs tests/services.test.mjs tests/delivery.test.mjs
+node --test --test-isolation=none tests/backend.test.mjs tests/services.test.mjs tests/delivery.test.mjs tests/launch.test.mjs
 node --check src/app.js
 node --check worker/runtime.mjs
 python check.py
@@ -65,4 +65,8 @@ python check.py
 
 The build embeds static assets in dist/server/index.js. It excludes the identity simulator, runtime database and user data. Preserve Sites project identity and audience when publishing.
 
-Credentials, OAuth and external adapters are described in CONNECTORS.md; schedule APIs and the private dispatcher in SCHEDULER.md. New tables: credentials, oauth_states, schedules, schedule_fires and scheduler_ticks. Billing is parked. Queue jobs/attempts, signed webhook endpoints/events, retries and cancellation are implemented in delivery.mjs and documented in WORKFLOW_DELIVERY.md. Shared teams, email delivery, commercial policies and final data-retention operations remain future work. Track hosted verification in STATUS.md.
+Credentials, OAuth and external adapters are described in CONNECTORS.md; schedule APIs and the private dispatcher in SCHEDULER.md. New tables: credentials, oauth_states, schedules, schedule_fires and scheduler_ticks. Billing is parked. Queue jobs/attempts, signed webhook endpoints/events, retries and cancellation are implemented in delivery.mjs and documented in WORKFLOW_DELIVERY.md. Shared teams, email delivery, commercial policies and managed database recovery policy remain future work. Track hosted verification in STATUS.md.
+
+## Launch controls
+
+Migration 0003_launch_controls.sql adds account_controls, audit_events, support_requests and support_messages. See LAUNCH.md for data export/restore, retention, deletion receipts, operations and support operator authorization. Optional node.when guards preserve skipped checkpoints. Scheduled ticks now also perform bounded history cleanup.

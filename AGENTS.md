@@ -19,3 +19,6 @@
 
 - Run tests/delivery.test.mjs with the backend and service suites for queue/webhook/recovery changes. Preserve immutable queued snapshots, fenced checkpoints and review-required outcomes after uncertain external writes. Never claim exactly-once provider effects.
 - Keep internet webhook reachability distinct from receiver implementation: preserve the owner-private Site gate and never share its service bearer with third-party providers.
+
+- Run tests/launch.test.mjs for conditional execution, restore, account lifecycle, retention, support or operations changes. Treat deletion receipts as authorization gates; do not silently recreate deleted workspace data.
+- The public name is undecided. Keep the configurable working label until the user selects a name. Individual-account launch excludes shared teams; never claim live OAuth, customer ingress, staffed support, infrastructure backup recovery or commercial policies are finalized without evidence.

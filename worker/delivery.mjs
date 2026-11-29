@@ -1,3 +1,5 @@
+import { assertActiveAccount } from './launch.mjs';
+import { conditionMatches } from './conditions.mjs';
 import { sealCredential, openCredential, executeExternal } from './services.mjs';
 
 // D1 is the durable source of truth. Background work only accelerates delivery;
@@ -27,7 +29,7 @@ async function qDetail(db,owner,id){
   return {...job,attemptHistory:attempts.results};
 }
 export async function enqueueWorkflow(env,user,workflowId,body,key,{event=null}={}){
-  const db=env.DB;if(!qId(key))qFail(400,'IDEMPOTENCY_REQUIRED','Send a valid Idempotency-Key.');
+  const db=env.DB;await assertActiveAccount(db,user.id);if(!qId(key))qFail(400,'IDEMPOTENCY_REQUIRED','Send a valid Idempotency-Key.');
   const input=Object.hasOwn(body,'input')?body.input:{};
   if(qBytes(input)>65536)qFail(413,'INPUT_TOO_LARGE','Execution input exceeds 64 KB.');
   const existing=await db.prepare('SELECT id,workflow_id,input_json FROM executions WHERE owner_id=? AND request_key=?').bind(user.id,key).first();
@@ -39,11 +41,11 @@ export async function enqueueWorkflow(env,user,workflowId,body,key,{event=null}=
   if(count.n>=100)qFail(429,'QUEUE_FULL','At most 100 pending jobs per account.');
   const id=crypto.randomUUID(),time=qNow();
   // Unique request key is the transaction guard, including concurrent redelivery.
-  const queries=[db.prepare("INSERT OR IGNORE INTO executions(owner_id,id,workflow_id,workflow_name,request_key,status,started_at,input_json) SELECT ?,?,?,?,?,'queued',?,? WHERE (SELECT count(*) FROM queue_jobs WHERE owner_id=? AND status NOT IN ('succeeded','failed','cancelled','needs_review'))<100").bind(user.id,id,workflowId,workflow.name,key,time,JSON.stringify(input),user.id),
+  const queries=[db.prepare("INSERT OR IGNORE INTO executions(owner_id,id,workflow_id,workflow_name,request_key,status,started_at,input_json) SELECT ?,?,?,?,?,'queued',?,? WHERE (SELECT count(*) FROM queue_jobs WHERE owner_id=? AND status NOT IN ('succeeded','failed','cancelled','needs_review'))<100 AND NOT EXISTS(SELECT 1 FROM account_controls WHERE owner_id=? AND state<>'active')").bind(user.id,id,workflowId,workflow.name,key,time,JSON.stringify(input),user.id,user.id),
     db.prepare("INSERT INTO queue_jobs(owner_id,id,workflow_json,output_json,total_bytes,available_at,updated_at) SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM executions WHERE owner_id=? AND id=?)").bind(user.id,id,JSON.stringify(workflow),JSON.stringify(input),qBytes(input),Date.now(),time,user.id,id)];
   if(event)queries.push(db.prepare('INSERT INTO webhook_events(endpoint_id,event_id,payload_hash,owner_id,execution_id,received_at) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM executions WHERE owner_id=? AND id=?)').bind(event.endpoint,event.id,event.hash,user.id,id,time,user.id,id));
   await db.batch(queries);
-  const saved=await db.prepare('SELECT id FROM executions WHERE owner_id=? AND request_key=?').bind(user.id,key).first();if(!saved)qFail(429,'QUEUE_FULL','At most 100 pending jobs per account.');return {id:saved.id,duplicate:saved.id!==id};
+  const saved=await db.prepare('SELECT id FROM executions WHERE owner_id=? AND request_key=?').bind(user.id,key).first();if(!saved){await assertActiveAccount(db,user.id);qFail(429,'QUEUE_FULL','At most 100 pending jobs per account.');}return {id:saved.id,duplicate:saved.id!==id};
 }
 async function qFinish(env,row,token,status,error=null){
   const db=env.DB,time=qNow();
@@ -87,12 +89,13 @@ async function qProcess(env,initial,executeCore){
       db.prepare("UPDATE executions SET status='queued' WHERE owner_id=? AND id=? AND EXISTS(SELECT 1 FROM queue_jobs WHERE owner_id=? AND id=? AND lease_token=? AND status='queued')").bind(row.owner_id,row.id,row.owner_id,row.id,token),
       db.prepare("UPDATE queue_attempts SET status='yielded',finished_at=? WHERE owner_id=? AND job_id=? AND id=?").bind(qNow(),row.owner_id,row.id,token)
     ]);return true;}
-    const node=workflow.nodes[row.next_step],safe=retrySafeStep(node),started=Date.now();
+    const node=workflow.nodes[row.next_step],shouldRun=conditionMatches(node.when,JSON.parse(row.output_json)),safe=!shouldRun||retrySafeStep(node),started=Date.now();
+    await assertActiveAccount(db,row.owner_id);
     const armed=await db.prepare("UPDATE queue_jobs SET active_step=?,active_safe=?,updated_at=? WHERE owner_id=? AND id=? AND lease_token=? AND status='running' AND cancel_requested=0 AND lease_until>? RETURNING *").bind(row.next_step,Number(safe),qNow(),row.owner_id,row.id,token,Date.now()).first();
     if(!armed){const live=await db.prepare('SELECT cancel_requested,lease_token FROM queue_jobs WHERE owner_id=? AND id=?').bind(row.owner_id,row.id).first();if(live?.cancel_requested&&live.lease_token===token)await qFinish(env,row,token,'cancelled','Cancellation requested.');return true;}
     const input=JSON.parse(row.output_json);let output;
     try{
-      output=['manual','filter-items','set-fields','webhook'].includes(node.app)?executeCore(node,input):await executeExternal(env,row.owner_id,node,input);
+      output=!shouldRun?structuredClone(input):['manual','filter-items','set-fields','webhook'].includes(node.app)?executeCore(node,input):await executeExternal(env,row.owner_id,node,input);
       if(qBytes(output)>65536||row.total_bytes+qBytes(input)+qBytes(output)>262144)qFail(400,'OUTPUT_LIMIT','Execution data exceeds the allowed budget.');
     }catch(error){
       const live=await db.prepare('SELECT cancel_requested,lease_token FROM queue_jobs WHERE owner_id=? AND id=?').bind(row.owner_id,row.id).first();
@@ -104,7 +107,7 @@ async function qProcess(env,initial,executeCore){
     }
     const total=row.total_bytes+qBytes(input)+qBytes(output);
     const saved=await db.batch([
-      db.prepare("INSERT INTO execution_steps(owner_id,execution_id,step_index,node_id,name,status,input_json,output_json,error,duration_ms) SELECT ?,?,?,?,?,'succeeded',?,?,NULL,? WHERE EXISTS(SELECT 1 FROM queue_jobs WHERE owner_id=? AND id=? AND lease_token=? AND status='running' AND next_step=? AND lease_until>?)").bind(row.owner_id,row.id,row.next_step,node.id,node.name,JSON.stringify(input),JSON.stringify(output),Date.now()-started,row.owner_id,row.id,token,row.next_step,Date.now()),
+      db.prepare("INSERT INTO execution_steps(owner_id,execution_id,step_index,node_id,name,status,input_json,output_json,error,duration_ms) SELECT ?,?,?,?,?,?,?,?,NULL,? WHERE EXISTS(SELECT 1 FROM queue_jobs WHERE owner_id=? AND id=? AND lease_token=? AND status='running' AND next_step=? AND lease_until>?)").bind(row.owner_id,row.id,row.next_step,node.id,node.name,shouldRun?'succeeded':'skipped',JSON.stringify(input),JSON.stringify(output),Date.now()-started,row.owner_id,row.id,token,row.next_step,Date.now()),
       db.prepare("UPDATE queue_jobs SET next_step=next_step+1,output_json=?,total_bytes=?,attempts=0,active_step=NULL,last_error=NULL,updated_at=? WHERE owner_id=? AND id=? AND lease_token=? AND status='running' AND next_step=? AND lease_until>?").bind(JSON.stringify(output),total,qNow(),row.owner_id,row.id,token,row.next_step,Date.now())
     ]);
     if(!saved[1].meta.changes)return true;

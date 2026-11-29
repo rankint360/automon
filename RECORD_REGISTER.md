@@ -122,3 +122,20 @@ Historical entries above describe their delivery dates. Current capabilities and
 
 | REG-037 | 2026-11-28 21:39 PST | Published workflow delivery source b47afbdf5dbd6edc4ad04f1512749c505adc8cba | Deployment succeeded; all 17 D1 tables verified; tick heartbeat matched; account/management access rejected service-only caller |
 | REG-038 | 2026-11-28 | Delivered all relevant code, migrations, generated build, tests and updated records to GitHub | 84 tests pass, local queued UI output verified; owner-private audience preserved and existing hourly dispatcher reused; public provider ingress/live external verification remain pending |
+
+## Individual-account launch controls — 2026-11-28
+
+| Record | Change | Evidence / boundary |
+| --- | --- | --- |
+| REG-039 | Added validated conditional step guards with skipped checkpoints | Both comparison branches, numeric/null/missing values, unsafe paths, exports and skipped external writes tested |
+| REG-040 | Added secret-free backup/restore, paginated run export, retention, deletion and explicit restart | Atomic restore pauses triggers/clears references; pending-work and concurrent deletion protections pass; no real user workspace deleted |
+| REG-041 | Added account Operations and data-control audit activity | Owner-scoped aggregates/failures and stale heartbeat tests pass; audit covers data controls, not all security events |
+| REG-042 | Added persisted support/contact conversations and configured-operator inbox | Owned/admin authorization, replies, status/revision and idempotency tests pass; email transport/staffing/production operator IDs remain setup tasks |
+| REG-043 | Exercised core browser flows and all generated routes in isolated local QA | 101 tests pass; 48 routes, 1392 internal links and four new 390px layouts checked; no console errors; failure/deletion flows use isolated API tests |
+| REG-044 | Kept billing parked and public branding pending per user response | Flow remains configurable working label; audience remains private; live provider/ingress/company/recovery setup recorded in docs/LAUNCH.md |
+
+Current scope is 48 routes: 24 core + 15 generated tools + 9 workflow details. Operations and Support are new core routes. Historical entries above retain their original delivery state; STATUS.md is current.
+
+| REG-045 | 2026-11-28 22:21 PST | Published launch-control source 0668f17a66d5a9b85631578c32e30a600320d8e5 | Deployment succeeded; all 21 D1 tables and service-only API rejection verified; published frontend hash matches tested build |
+| REG-046 | 2026-11-28 | Verified signed-in hosted save/reload, queue, three-step core output and Operations | QA workflow archived afterwards; no external actions or real-user data deletion; fresh identity-provider recovery and remaining live-provider journeys still pending |
+| REG-047 | 2026-11-28 | Delivered relevant source, generated build, migrations, tests and synchronized records to GitHub | 101 tests, 48 browser routes and 1392 links passed; no runtime database or credentials included; branding and billing remain pending/parked |

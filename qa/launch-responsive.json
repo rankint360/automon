@@ -1,0 +1,22 @@
+[
+  {
+    "path": "/app/operations/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/app/support/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/app/settings/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/contact/",
+    "viewport": 390,
+    "width": 375
+  }
+]

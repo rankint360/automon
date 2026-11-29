@@ -19,6 +19,8 @@
   "/app/executions/",
   "/app/settings/",
   "/app/billing/",
+  "/app/operations/",
+  "/app/support/",
   "/app/webhooks/",
   "/app/schedules/",
   "/integrations/google-sheets/",

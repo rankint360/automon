@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-28",
+  "environment": "isolated local QA database; explicit identity simulation",
+  "billing": "parked",
+  "publicBrand": "undecided",
+  "browserFlows": [
+    "sign-in and onboarding completion",
+    "runnable template creation",
+    "condition configure/save and skipped step in persisted queued execution",
+    "structural validation",
+    "duplicate, archive and restore workflow",
+    "blueprint download and import",
+    "profile save and reload",
+    "workspace backup download and reviewed restore",
+    "paginated history download",
+    "retention setting save",
+    "fake credential save/reload/revoke",
+    "schedule create/enable/pause",
+    "webhook create/enable/pause",
+    "support request/reply/close/reopen/reload",
+    "website contact request persistence",
+    "operations totals/activity view",
+    "sign-out and protected-workspace rejection"
+  ],
+  "apiOnlyFlows": [
+    "safe retries, exhaustion and failed-step resumption",
+    "cancellation before/during provider calls",
+    "uncertain-write review and stale-worker fencing",
+    "OAuth ownership, expiry, refresh and one-use states with mocked providers",
+    "signature, replay, payload limits and concurrent webhook delivery",
+    "retention cleanup and active/review preservation",
+    "workspace deletion, explicit restart and concurrent recreation prevention",
+    "support operator authorization and reply revisions",
+    "restore conflict, pending-work rejection and trigger pausing"
+  ],
+  "routeChecks": {
+    "routes": 48,
+    "internalLinks": 1392,
+    "assetHashes": 15,
+    "observedBrokenImages": 0,
+    "consoleErrors": 0
+  },
+  "responsive": {
+    "viewport": 390,
+    "routes": [
+      "/app/operations/",
+      "/app/support/",
+      "/app/settings/",
+      "/contact/"
+    ],
+    "horizontalOverflow": false
+  },
+  "notVerifiedLive": [
+    "fresh identity-provider login/recovery and remaining hosted journeys",
+    "real provider OAuth consent and effects",
+    "real external webhook delivery",
+    "production support operator setup or email transport",
+    "managed database backup recovery",
+    "fresh unattended dispatcher execution"
+  ],
+  "hostedSignedInFlows": [
+    "existing authenticated session",
+    "template creation and save/reload persistence",
+    "queued core execution and three persisted step results",
+    "operations counts/current heartbeat",
+    "recoverable QA workflow archive"
+  ]
+}

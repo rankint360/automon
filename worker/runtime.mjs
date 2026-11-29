@@ -1,3 +1,5 @@
+import { launchAPI, assertActiveAccount, cleanupHistory, supportAdmin } from './launch.mjs';
+import { validateCondition, conditionMatches } from './conditions.mjs';
 import { deliveryAPI, receiveWebhook, enqueueWorkflow, drainQueue } from './delivery.mjs';
 import { serviceAPI, executeExternal, runtimeConnectorOps } from './services.mjs';
 // Hosted identity is injected by Sites dispatch. Never expose this Worker directly
@@ -55,8 +57,9 @@ function csrf(request){
 }
 async function ensureAccount(db,user){
   await db.batch([
-    db.prepare('INSERT INTO users(id,email,created_at) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET email=excluded.email').bind(user.id,user.email,now()),
-    db.prepare('INSERT OR IGNORE INTO workspaces(owner_id,profile_json) VALUES(?,?)').bind(user.id,JSON.stringify({name:'Your workspace',person:user.name}))
+    db.prepare("INSERT INTO users(id,email,created_at) SELECT ?,?,? WHERE NOT EXISTS(SELECT 1 FROM account_controls WHERE owner_id=? AND state<>'active') ON CONFLICT(id) DO UPDATE SET email=excluded.email WHERE NOT EXISTS(SELECT 1 FROM account_controls WHERE owner_id=? AND state<>'active')").bind(user.id,user.email,now(),user.id,user.id),
+    db.prepare('INSERT OR IGNORE INTO account_controls(owner_id,updated_at) VALUES(?,?)').bind(user.id,now()),
+    db.prepare("INSERT OR IGNORE INTO workspaces(owner_id,profile_json) SELECT ?,? WHERE NOT EXISTS(SELECT 1 FROM account_controls WHERE owner_id=? AND state<>'active') AND EXISTS(SELECT 1 FROM users WHERE id=?)").bind(user.id,JSON.stringify({name:'Your workspace',person:user.name}),user.id,user.id)
   ]);
 }
 async function limitRate(db,user,kind,limit){
@@ -71,10 +74,10 @@ function checkWorkflow(w){
   const seen=new Set();
   for(const n of w.nodes){
     if(!object(n)||!identifier(n.id)||seen.has(n.id)||!identifier(n.app)||!text(n.name,100)||!text(n.operation,100)||!object(n.parameters)||bytes(n.parameters)>16384)fail(400,'INVALID_NODE','A step has invalid or duplicate identifiers, operation or configuration.');
-    seen.add(n.id);noSecrets(n.parameters);
+    seen.add(n.id);noSecrets(n.parameters);try{validateCondition(n.when);}catch(e){fail(400,'INVALID_CONDITION',e.message);}
   }
   for(const n of w.nodes)if(n.credentialId&&!identifier(n.credentialId))fail(400,'INVALID_CREDENTIAL_REFERENCE','Invalid credential reference.');
-  return {id:w.id,name:w.name.trim(),nodes:w.nodes.map(n=>({id:n.id,app:n.app,name:n.name,operation:n.operation,parameters:n.parameters,...(n.credentialId?{credentialId:n.credentialId}:{})})),sourceTemplate:typeof w.sourceTemplate==='string'?w.sourceTemplate.slice(0,100):null,updated:now(),archived:Boolean(w.archived)};
+  return {id:w.id,name:w.name.trim(),nodes:w.nodes.map(n=>({id:n.id,app:n.app,name:n.name,operation:n.operation,parameters:n.parameters,...(n.credentialId?{credentialId:n.credentialId}:{}),...(n.when?{when:n.when}:{})})),sourceTemplate:typeof w.sourceTemplate==='string'?w.sourceTemplate.slice(0,100):null,updated:now(),archived:Boolean(w.archived)};
 }
 function cleanState(value){
   if(!object(value)||!object(value.profile)||!text(value.profile.name,80)||!text(value.profile.person,80))fail(400,'INVALID_PROFILE','Workspace and display names are required.');
@@ -98,7 +101,9 @@ async function writeState(db,user,body){
   if(!Number.isSafeInteger(body.expectedRevision)||body.expectedRevision<0)fail(400,'REVISION_REQUIRED','A workspace revision is required.');
   const state=cleanState(body.state),token=crypto.randomUUID();
   const guard='EXISTS(SELECT 1 FROM workspaces WHERE owner_id=? AND write_token=?)';
-  const queries=[db.prepare('UPDATE workspaces SET profile_json=?,revision=revision+1,write_token=? WHERE owner_id=? AND revision=?').bind(JSON.stringify(state.profile),token,user.id,body.expectedRevision)];
+  const restoreGuard=body.restoreControl?" AND NOT EXISTS(SELECT 1 FROM queue_jobs WHERE owner_id=? AND status NOT IN ('succeeded','failed','cancelled','needs_review')) AND NOT EXISTS(SELECT 1 FROM executions WHERE owner_id=? AND status='running')":'';
+  const queries=[db.prepare("UPDATE workspaces SET profile_json=?,revision=revision+1,write_token=? WHERE owner_id=? AND revision=? AND NOT EXISTS(SELECT 1 FROM account_controls WHERE owner_id=? AND state<>'active')"+restoreGuard).bind(JSON.stringify(state.profile),token,user.id,body.expectedRevision,user.id,...(body.restoreControl?[user.id,user.id]:[]))];
+  if(body.restoreControl)for(const table of ['schedules','webhook_endpoints'])queries.push(db.prepare(`UPDATE ${table} SET enabled=0,revision=revision+1 WHERE owner_id=? AND ${guard}`).bind(user.id,user.id,token));
   for(const table of ['workflows','validations','connections']){
     queries.push(db.prepare(`DELETE FROM ${table} WHERE owner_id=? AND ${guard}`).bind(user.id,user.id,token));
     for(const record of state[table]){
@@ -143,6 +148,7 @@ export function executeWorkflow(workflow,input){
   for(const node of workflow.nodes){
     const before=output,t=Date.now();
     try{
+      if(!conditionMatches(node.when,before)){const skippedWeight=bytes(before)*2;if(total+skippedWeight>262144)throw Error('Execution data exceeds the 256 KB aggregate budget.');total+=skippedWeight;steps.push({node_id:node.id,name:node.name,status:'skipped',input:before,output:before,duration_ms:0});continue;}
       output=executeNode(node,before);const weight=bytes(before)+bytes(output);
       if(total+weight>262144)throw Error('Execution data exceeds the 256 KB aggregate budget.');
       total+=weight;
@@ -155,7 +161,7 @@ const runSummary=r=>({id:r.id,workflowId:r.workflow_id,name:r.workflow_name,stat
 export async function executeConnectedWorkflow(env,owner,workflow,input){
   inspectJSON(input);if(bytes(input)>65536)throw Error('Execution input exceeds 64 KB.');if(!workflow.nodes.length)throw Error('Add at least one step before running.');
   let output=structuredClone(input),total=bytes(input),steps=[],started=Date.now();
-  for(const node of workflow.nodes){const before=output,t=Date.now();try{if(Date.now()-started>20000)throw Error('Execution time budget exceeded.');output=runtimeOperations[node.app]?executeNode(node,before):await executeExternal(env,owner,node,before);bounded(output);const weight=bytes(before)+bytes(output);if(total+weight>262144)throw Error('Execution data exceeds the 256 KB aggregate budget.');total+=weight;steps.push({node_id:node.id,name:node.name,status:'succeeded',input:before,output,duration_ms:Date.now()-t});}catch(error){steps.push({node_id:node.id,name:node.name,status:'failed',input:total+bytes(before)<=262144?before:null,output:null,error:error.message,duration_ms:Date.now()-t});return {status:'failed',output:null,error:error.message,steps};}}
+  for(const node of workflow.nodes){const before=output,t=Date.now();try{if(Date.now()-started>20000)throw Error('Execution time budget exceeded.');if(!conditionMatches(node.when,before)){const skippedWeight=bytes(before)*2;if(total+skippedWeight>262144)throw Error('Execution data exceeds the 256 KB aggregate budget.');total+=skippedWeight;steps.push({node_id:node.id,name:node.name,status:'skipped',input:before,output:before,duration_ms:0});continue;}output=runtimeOperations[node.app]?executeNode(node,before):await executeExternal(env,owner,node,before);bounded(output);const weight=bytes(before)+bytes(output);if(total+weight>262144)throw Error('Execution data exceeds the 256 KB aggregate budget.');total+=weight;steps.push({node_id:node.id,name:node.name,status:'succeeded',input:before,output,duration_ms:Date.now()-t});}catch(error){steps.push({node_id:node.id,name:node.name,status:'failed',input:total+bytes(before)<=262144?before:null,output:null,error:error.message,duration_ms:Date.now()-t});return {status:'failed',output:null,error:error.message,steps};}}
   return {status:'succeeded',output,error:null,steps};
 }
 async function runDetail(db,user,id){
@@ -186,12 +192,15 @@ export async function handleAPI(request,env){
     // This shared updater relies on the verified owner-private Sites gate and an
     // explicit server flag. Never enable it on a public/shared-audience deployment.
     if(path.startsWith('/api/hooks/')){if(!env.DB)fail(503,'DATABASE_UNAVAILABLE','Database unavailable.');return await receiveWebhook(request,env,readJSON);}
-    if(path.startsWith('/api/internal/scheduler/')){if(!env.DB)fail(503,'DATABASE_UNAVAILABLE','Database is unavailable.');const shared=await serviceAPI(request,env,null,{readJSON,startRun:async(db,user,w,b,k)=>{const queued=await enqueueWorkflow(env,user,w,b,k);return {...queued,status:'queued'};}});if(shared){if(path.endsWith('/tick'))await drainQueue(env,executeNode);return shared;}}
+    if(path.startsWith('/api/internal/scheduler/')){if(!env.DB)fail(503,'DATABASE_UNAVAILABLE','Database is unavailable.');const shared=await serviceAPI(request,env,null,{readJSON,startRun:async(db,user,w,b,k)=>{const queued=await enqueueWorkflow(env,user,w,b,k);return {...queued,status:'queued'};}});if(shared){if(path.endsWith('/tick')){await drainQueue(env,executeNode);await cleanupHistory(env);}return shared;}}
     csrf(request);const user=identity(request);
-    if(path==='/api/me'&&request.method==='GET')return json({user,authentication:'sites-chatgpt',storage:env.DB?'d1':'unavailable',runtimeOperations:{...runtimeOperations,...runtimeConnectorOps}});
+    if(path==='/api/me'&&request.method==='GET')return json({user,authentication:'sites-chatgpt',storage:env.DB?'d1':'unavailable',runtimeOperations:{...runtimeOperations,...runtimeConnectorOps},supportAdmin:supportAdmin(env,user)});
     if(!user)fail(401,'SIGN_IN_REQUIRED','Sign in with ChatGPT to access your workspace.');
     if(!env.DB)fail(503,'DATABASE_UNAVAILABLE','The database binding is not available.');
-    await ensureAccount(env.DB,user);
+    if(path==='/api/account/reopen'||path==='/api/account'&&request.method==='GET'){const early=await launchAPI(request,env,user,{readJSON,loadState,writeState});if(early)return early;}
+    await assertActiveAccount(env.DB,user.id);
+    await ensureAccount(env.DB,user);await assertActiveAccount(env.DB,user.id);
+    if(/^\/api\/(account|operations|support)(\/|$)/.test(path)){if(!['GET','HEAD'].includes(request.method))await limitRate(env.DB,user.id,'write',60);const launch=await launchAPI(request,env,user,{readJSON,loadState,writeState});if(launch)return launch;}
     if(/^\/api\/(credentials|oauth|schedules)(\/|$)/.test(path)){
       if(!['GET','HEAD'].includes(request.method))await limitRate(env.DB,user.id,'write',60);
       const service=await serviceAPI(request,env,user,{readJSON,startRun:(db,u,w,b,k)=>startRun(db,u,w,b,k,env)});if(service)return service;

@@ -7,9 +7,9 @@ import { openDatabase } from './sqlite-adapter.mjs';
 import worker from '../worker/runtime.mjs';
 import { executeNode } from '../worker/runtime.mjs';
 const root=resolve(import.meta.dirname,'..'),host='127.0.0.1',port=Number(process.env.PORT||4180);
-await mkdir(resolve(root,'.local'),{recursive:true});const DB=openDatabase(resolve(root,'.local/development.sqlite3'));
+await mkdir(resolve(root,'.local'),{recursive:true});const DB=openDatabase(resolve(root,process.env.AUTOMON_QA==='1'?'.local/launch-qa.sqlite3':'.local/development.sqlite3'));
 const keyPath=resolve(root,'.local/vault.key');let vaultKey;try{vaultKey=await readFile(keyPath,'utf8');}catch{vaultKey=randomBytes(32).toString('base64');await writeFile(keyPath,vaultKey,{flag:'wx',mode:0o600});}
-const developmentEnv={DB,VAULT_KEY_V1:process.env.VAULT_KEY_V1||vaultKey,PRIVATE_SCHEDULER_ENABLED:'true'};
+const developmentEnv={DB,VAULT_KEY_V1:process.env.VAULT_KEY_V1||vaultKey,PRIVATE_SCHEDULER_ENABLED:'true',SUPPORT_ADMIN_IDS:'local_builder'};
 const pulse=setInterval(()=>import('../worker/delivery.mjs').then(({drainQueue})=>drainQueue(developmentEnv,executeNode)).catch(()=>{}),15000);pulse.unref();
 const sessions=new Set(),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.woff2':'font/woff2'};
 createServer(async(req,res)=>{try{

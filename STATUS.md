@@ -2,63 +2,58 @@
 
 Updated: 2026-11-28 (America/Los_Angeles).
 
-**Workflow delivery is implemented and tested; deployed privately with hosted storage and access-boundary checks verified. Billing is parked by user request until final development.**
+**Individual-account launch controls are implemented and tested. Deployed privately with hosted storage, access boundaries and a signed-in core workflow verified. Billing is parked; the public name is undecided.**
 
-Working brand: Flow. [GitHub](https://github.com/rankint360/automon). [Owner-private Site](https://flow-platform-launch-jv.mah-malik-0485.chatgpt.site/).
+[GitHub](https://github.com/rankint360/automon) · [Owner-private Site](https://flow-platform-launch-jv.mah-malik-0485.chatgpt.site/) · [Record Register](RECORD_REGISTER.md)
 
 ## Implemented
 
 | Area | Behavior / boundary |
 | --- | --- |
-| Authentication | Sites-managed ChatGPT identity; authenticated account APIs; loopback simulation excluded from production |
-| Database | D1 binding DB; append-only migrations, account isolation and atomic revision-checked workspace saves |
-| Execution | Four core/trigger operations and 11 external adapter types; bounded sequential execution, persisted steps and idempotency |
-| Credentials | AES-GCM encrypted account-bound vault; metadata-only listing, revocation and serialized OAuth refresh |
-| OAuth | Google Sheets/Gmail/Drive, GitHub and Slack flows; operator client credentials still required |
-| Scheduling | Whole-hour intervals, pause/resume, due-slot leases, deduplicated fires, missed-interval coalescing and heartbeat |
-| UI | Credential creation/revocation, node account selection, schedules, webhook triggers, queued run delivery history/cancellation/retry controls and deferred billing screen |
-| Durable delivery | D1 jobs/attempts, immutable snapshots, leased workers, step checkpoints, read retries/backoff, cooperative cancellation and uncertain-write review |
-| Inbound webhooks | Encrypted endpoint keys, HMAC/timestamp validation, exact-body replay protection and atomic event enqueue; private Site ingress preserved |
-| Website | 46 routes: 22 core, 15 tool details and 9 workflow details; shared catalog/renderers and reused assets |
+| Identity/storage | Managed ChatGPT sign-in/out, owner-scoped D1 records and revision-checked atomic workspace saves |
+| Workflows | Editor, templates, duplicate/archive/restore, structural validation and JSON import/export |
+| Conditions | Optional validated per-step conditions; false branches persist skipped checkpoints without provider calls |
+| Connectors | Eleven adapter types, encrypted credential vault, OAuth/refresh and revocation; real provider setup still needed |
+| Execution | Durable D1 jobs, immutable snapshots, fenced step checkpoints, safe read retries/backoff, cancellation and uncertain-write review |
+| Triggers | Whole-hour schedules and signed/deduplicated webhook receivers; owner-private ingress retained |
+| Data controls | Secret-free workspace backup/restore, paginated payload history export, 7–365 day terminal retention and explicit deletion/restart |
+| Restore safety | Replaces editable records, pauses triggers and clears credential references atomically; pending/running work prevents restore |
+| Operations | Account execution/queue totals, recent failures, dispatcher heartbeat and limited data-control audit activity |
+| Support/contact | Persisted conversations, replies, open/close and configured operator inbox; no email notifications |
+| Website | 48 reusable routes: 24 core + 15 tool details + 9 workflow details |
 
 ## Verification
 
-- **84 tests pass:** the previous 62 backend/service/adapter checks plus 22 queue/webhook/recovery/cancellation tests.
-- Coverage includes account isolation, stale saves, persistence, encryption/tampering, secret omission, OAuth ownership/expiry/reuse, refresh locking, restricted HTTP origins, generic provider errors, scheduler leasing/coalescing and a scheduled core workflow run.
-- Build, catalog/route checks, frontend and generated Worker syntax checks passed.
-- Local browser: saved/reloaded a disposable fake credential, revoked it, created a paused schedule, enabled then paused it, and observed no console errors. No real provider action was performed.
-- Connections, schedules and billing checked at 390px without horizontal overflow. See qa/services-responsive.json and qa/schedules-desktop.jpg.
-- Provider action contracts use mocks. Real OAuth authorization and external execution require service accounts/client credentials and remain unverified.
-- Previous production rollout verified the initial 8 D1 tables and stripped forged identity headers. Signed-in hosted save/run browser verification still requires account login.
+- **101 tests pass:** previous 84 checks plus 17 launch-control tests. Identity/storage, provider contracts, OAuth, schedules, signatures, queues, recovery, retries, cancellation, conditions, data controls and support permissions are covered.
+- Provider calls are mocked. No real third-party account writes or deletion of a real user's workspace occurred.
+- Browser QA used isolated ignored .local/launch-qa.sqlite3 with explicit local identity simulation. Sign-in/onboarding, templates, conditions, validation, queued output, duplicate/archive/restore, blueprint import/export, credentials/revoke, schedules, webhooks, support/contact, backup/restore, profile/retention and sign-out passed.
+- All **48 routes** were browser-checked: main content present, no observed broken images or horizontal overflow. **1,392 internal links** and 15 reused asset hashes passed checks. Current evidence: qa/route-checks.json.
+- Operations, Support, Settings and Contact fit a 390px viewport. Browser console error list was empty. See qa/launch-responsive.json and qa/launch-operations.jpg.
+- Deletion/restart, concurrency, provider failures, cancellation and retries use isolated API tests; they were not exercised against a real hosted user's data.
+- Build, generated Worker and frontend syntax checks passed. Hosted migration/service-boundary verification passed, with 21 tables confirmed.
 
-## Remaining work and limits
+[Flow verification matrix](qa/launch-flow-matrix.json) · [Launch/API/operator guide](docs/LAUNCH.md) · [Workflow delivery](docs/WORKFLOW_DELIVERY.md)
 
-Billing is deliberately deferred: no payment provider selected and no checkout, subscription or entitlement enforcement activated. Contact email delivery, public provider ingress/adapters, branching, teams, retention/deletion/backup controls, final company policies/brand/domain and commercial release checks remain pending.
+## Public launch decisions and configuration
 
-The hourly dispatcher is best effort, handles at most five due jobs per tick and is restricted to the owner-private Site. Disable PRIVATE_SCHEDULER_ENABLED before expanding the audience. A public/shared deployment needs separate verified service authentication. Pausing does not cancel an action already in flight.
+The public name must be chosen first; Flow is a configurable working label. Company identity/contact and final policies were not supplied. The Site remains owner-private, with no public release or domain/audience change.
 
-Runs: 25 steps, 64 KB input/output per step, 256 KB aggregate logs; provider requests time out after 10 seconds and reject redirects. No automatic retry of external writes. Postgres uses an approved PostgREST HTTPS gateway, not raw database TCP. Gmail creates drafts, without sending email. Drive handles small text only. HTTP Request requires an operator origin allowlist.
+Live provider credentials/OAuth consent, approved public webhook ingress/provider adapters, production support operator IDs/staffing, and a managed database backup/recovery policy and drill remain deployment tasks. A hosted signed-in save/reload/queued-run/operations journey passed using the existing browser session. Fresh identity-provider login/recovery, remaining hosted journeys and live external deliveries are not fully verified. The existing hourly Sites dispatcher is reused; a fresh unattended run must be observed operationally. Shared teams/invitations are outside this individual-account launch scope. Do not advertise the platform as commercially launch-ready until applicable setup is complete.
 
-[Architecture/API](docs/BACKEND.md), [connector setup](docs/CONNECTORS.md), [scheduler operations](docs/SCHEDULER.md), [Record Register](RECORD_REGISTER.md).
+Billing is deliberately parked: no provider selected and no checkout, subscriptions or entitlements activated.
 
-Local databases, vault keys, environment secrets, reference archives and temporary packages are excluded from GitHub. Earlier browser-local blueprints require explicit import.
+## Important behavior and limits
 
-## Hosted connector/scheduler rollout
+Runs have 25 steps, 64 KB input/output per step and a 256 KB aggregate budget. The queue has 100 pending jobs/account, 180-second leases and three attempts per retry-safe step. Eligible backoff is 30/60 seconds, but hourly best-effort recovery can delay execution. External writes do not auto-retry; uncertain outcomes stop for review. Cancellation cannot undo started provider effects.
 
-Published source `62968c4c97a91c4db1e087a2595526b3ff7fde14` successfully on 2026-11-28 20:26 PST with environment revision 1. Native D1 inspection confirmed all 13 tables. Service-only POST tick returned 200; GET status read the same persisted heartbeat `cd6e12a6-662c-42f6-895b-51b6598507cb`, completed 0, failed 0. Account /api/state still returned 401 to service-only access.
+Default terminal-run retention is 30 days (configurable 7–365). Active and needs_review runs are preserved. Cleanup rotates through five accounts/tick and up to 50 runs/account. Retained webhook deduplication records expire with related history. Activity records cover data-control actions for 90 days. Workspace deletion retains a minimal receipt and does not delete the ChatGPT identity account. Workspace export is not an infrastructure disaster-recovery backup.
 
-Hourly dispatcher `Automation_61a1d609e2348191b47e2cd634b60395` is saved and enabled in America/Los_Angeles; first scheduled run 2026-11-28 21:00:43 PST. An unattended run has not yet been observed. This task uses the Sites plugin schedule, checks owner-private audience each time, and never enables paused workflow schedules. See qa/services-verification.json. Provider credentials and live consent/execution remain pending; billing remains parked.
+Support is limited to 50 conversations/account and 50 messages/conversation; operator access uses configured trusted Site identities. Email is not sent. Public/shared ingress requires replacing or disabling PRIVATE_SCHEDULER_ENABLED before any audience expansion. Never distribute the platform service bearer to providers.
 
-## Workflow delivery update — 2026-11-28
+Local databases, vault keys, credentials, reference archives and temporary packages are excluded from GitHub. Preserve old vault-key versions. Append the Record Register and update this status for each change.
 
-Local browser checks verified webhook create/enable/pause persistence and a real queued three-step workflow producing approved Ada only with stage ready. No console errors. Webhook and execution mobile layouts fit 390px. See qa/delivery-responsive.json and qa/queued-execution.jpg. Cancellation/retry/failure recovery are covered by automated API tests with mocked provider effects.
+## Hosted launch-control rollout
 
-The existing hourly Sites dispatcher is reused, with no duplicate automation. Worker waitUntil accelerates accepted jobs; persisted recovery/retries may wait for its next hourly pulse. Retries have three safe-step attempts and 30/60-second eligible backoff; uncertain writes stop in needs_review. Cancellation cannot undo an in-flight provider action. Public internet webhook delivery remains blocked by the owner-private Site gate until approved ingress is configured. Billing remains parked.
+Published source 0668f17a66d5a9b85631578c32e30a600320d8e5 successfully on 2026-11-28 at 22:21 PST, environment revision 1, preserving the owner-private audience and existing hourly dispatcher. All 21 D1 tables were confirmed. The live tick heartbeat matched, new account/support/operations APIs rejected service-only requests with 401, and the published app.js SHA-256 matched the tested build.
 
-[Queue/webhook API, semantics and operator guide](docs/WORKFLOW_DELIVERY.md). New migration adds queue_jobs, queue_attempts, webhook_endpoints and webhook_events. Hosted migration and service-boundary verification are recorded below.
-
-## Hosted workflow delivery rollout
-
-Published source `b47afbdf5dbd6edc4ad04f1512749c505adc8cba` successfully on 2026-11-28 at 21:39 PST with environment revision 1 and unchanged owner-private audience. Native database inspection confirmed all **17 tables**. Live scheduler tick/readback matched with completed 0 and failed 0; service-only account and webhook-management APIs returned 401. Missing receiver returned 404 and the new Webhooks page returned 200. See qa/delivery-verification.json.
-
-The existing hourly Sites dispatcher remains enabled and now also drains persisted queue/retry work. No duplicate schedule was created. A live hosted signed-in enqueue/cancel journey and real third-party signed delivery were not performed; complete local/API tests are recorded above. No account identity was forged to bypass production access.
+An existing signed-in hosted session created a clearly named core-only QA workflow, saved/reloaded it, and completed a persisted three-step queued execution. Output contained approved Ada only and stage ready. Operations showed the succeeded run and current heartbeat. The QA workflow was archived afterwards; no real user records were deleted. See qa/launch-verification.json and qa/hosted-launch-run.jpg.
