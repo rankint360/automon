@@ -71,3 +71,23 @@ All generated routes are enumerated in [route-manifest.json](route-manifest.json
 ## Future update entry format
 
 Append the next `REG-###` entry with date, change, affected files/routes, verification evidence and remaining limitations. Update the page register and route manifest when scope changes, and keep [STATUS.md](STATUS.md) synchronized.
+
+## Backend foundation update — 2026-11-28
+
+| Record | Change | Evidence / result | Remaining boundary |
+| --- | --- | --- | --- |
+| REG-014 | Added migration-owned SQL tables and managed D1 binding | drizzle/0000_backend.sql, hosting manifest | Hosted verification pending |
+| REG-015 | Added managed sign-in/out and server-side account authorization | Anonymous, origin and account-isolation tests passed | Trusted Sites dispatch required; local auth is explicit simulation |
+| REG-016 | Replaced browser-local records with atomic revision-checked saves | Stale writes cannot replace rows; SQL reopen test passed | Personal accounts; no shared team roles |
+| REG-017 | Added bounded real execution, persisted run/step history and idempotency | Manual Input, Filter Items and Set Fields produce expected output | No external connector runtime, schedules or queues |
+| REG-018 | Added runnable template, three core tool pages, Run dialog and execution history UI | 44 routes: 20 core + 15 tool details + 9 workflow details | Browser connection timed out; current UI not browser-verified |
+| REG-019 | Added 15 backend tests and local HTTP save/run/read test | All passed; filtered output approved Ada only; forged local identity rejected | Local evidence is not hosted rollout proof |
+| REG-020 | Documented backend API, trust boundary, limits and updated build/preview commands | docs/BACKEND.md, STATUS.md and README | Hosted rollout and GitHub delivery follow verification |
+
+The earlier page register/browser evidence describe the initial frontend delivery. Current behavior and boundaries are in STATUS.md and docs/BACKEND.md.
+
+| Record | Date | Rollout / delivery update | Result / limitation |
+| --- | --- | --- | --- |
+| REG-021 | 2026-11-28 07:56 PST | Published backend source 42cc90a3af861aa424f3c396d82ef11eda0ffa2d to existing owner-private Site | Deployment succeeded; native inspection confirmed all 8 D1 tables |
+| REG-022 | 2026-11-28 | Probed live identity boundary and managed sign-in | /api/me returned user null and storage d1 with forwarded identity stripped; /api/state rejected service-only access with 401; browser reached ChatGPT login |
+| REG-023 | 2026-11-28 | Updated records, architecture, contributor instructions and delivered backend to GitHub | 15 backend tests and local HTTP execution passed; signed-in hosted save/run browser verification still requires account login |

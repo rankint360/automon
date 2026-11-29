@@ -1,8 +1,8 @@
 # AutoMon
 
-A focused automation-platform website and local blueprint workspace, using the downloaded n8n design reference. **Flow** is the configurable working brand.
+A focused automation-platform website with authenticated database workspaces and a bounded workflow runner, using the downloaded n8n design reference. **Flow** is the configurable working brand.
 
-**20 core launch routes + 12 generated integration details + 8 generated workflow details.**
+**20 core launch routes + 15 generated tool details + 9 generated workflow details.**
 
 - [Current status and production blockers](STATUS.md)
 - [Record Register and page inventory](RECORD_REGISTER.md)
@@ -10,13 +10,14 @@ A focused automation-platform website and local blueprint workspace, using the d
 
 ## Run locally
 
-Requires Python 3.12+ for building/serving. Node.js is used only for the optional JavaScript syntax check. No package installation is required.
+Requires Python 3.12+ and Node.js 24.14+ for built-in SQLite. No package installation is required.
 
 ```sh
 python build.py
 python check.py
 node --check src/app.js
-python -m http.server 4180 --bind 127.0.0.1 --directory dist
+node --test --test-isolation=none tests/backend.test.mjs
+node scripts/dev.mjs
 ```
 
 Open `http://127.0.0.1:4180/`. Windows users can also run `Preview.ps1`.
@@ -40,17 +41,15 @@ The extracted `dist/assets/` files are committed, so rebuilding does not require
 
 Add catalog records and rebuild to generate detail routes from the reusable renderers. Update browser evidence after changing route coverage. Do not create a separate source page for each integration or workflow.
 
-## What works
+## Backend foundation
 
-Public pages, catalog search/filter/sort, local onboarding, blueprint editing/configuration/reordering, save/reload, duplication, recoverable archiving, JSON import/export, structural validation/history, connection planning labels and workspace backup export. The enquiry form downloads a draft instead of sending it.
+Managed ChatGPT authentication, account-scoped SQL storage, revision-checked atomic saves, and real manual execution for Manual Input, Filter Items and Set Fields. Run history includes input, output, step results and explicit failures. The new Filter active records template runs without external credentials.
 
-## Production boundary
+Read [docs/BACKEND.md](docs/BACKEND.md) for API, trust boundary, migrations, limits and tests. Production uses Sites-managed D1/identity; local development uses separate SQLite and explicit identity simulation.
 
-This is a **website and workspace UI preview**, not a running commercial automation service. Records are stored in browser localStorage. Account screens do not authenticate users. No third-party credentials are collected; no external workflow actions, payments or email submissions occur.
+External connectors/credentials, queues, schedules, shared teams, payments and email remain pending. This is not a commercially complete platform. Earlier local blueprints are not silently uploaded; import an export explicitly.
 
-Production account storage, execution, connector authorization, billing, delivery services and reviewed company policies remain required. See [STATUS.md](STATUS.md) for completion conditions. Exported blueprints use `flow-blueprint-v1`, not the n8n workflow format.
-
-The original downloaded archive, crawler database, runtime logs and credentials are not part of this repository. Downloaded fonts and icons retain their source attribution in [asset-provenance.json](asset-provenance.json); this repository does not assign them a new license.
+The reference archive and runtime data are excluded from GitHub. Downloaded fonts/icons retain source attribution in asset-provenance.json.
 
 ## Change tracking
 

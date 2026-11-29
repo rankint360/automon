@@ -145,9 +145,80 @@
         "Return a response"
       ],
       "auth": "Configured per endpoint"
+    },
+    {
+      "id": "manual",
+      "name": "Manual Input",
+      "category": "Core data",
+      "description": "Start a server workflow with the JSON supplied to a manual run.",
+      "actions": [
+        "Receive input"
+      ],
+      "auth": "No credentials required",
+      "runtime": true
+    },
+    {
+      "id": "set-fields",
+      "name": "Set Fields",
+      "category": "Core data",
+      "description": "Build an output object from literal values and safe input field mappings.",
+      "actions": [
+        "Set fields"
+      ],
+      "auth": "No credentials required",
+      "runtime": true
+    },
+    {
+      "id": "filter-items",
+      "name": "Filter Items",
+      "category": "Core data",
+      "description": "Select records from an array using a field and an equality value.",
+      "actions": [
+        "Filter items"
+      ],
+      "auth": "No credentials required",
+      "runtime": true
     }
   ],
   "workflows": [
+    {
+      "id": "filter-active-records",
+      "name": "Filter active records on the server",
+      "category": "Core data",
+      "description": "Run a real data-processing workflow: receive JSON, select active records and map the result.",
+      "apps": [
+        "manual",
+        "filter-items",
+        "set-fields"
+      ],
+      "steps": [
+        "Receive input",
+        "Keep active records",
+        "Map approved records"
+      ],
+      "operations": [
+        "Receive input",
+        "Filter items",
+        "Set fields"
+      ],
+      "parameters": [
+        {},
+        {
+          "path": "items",
+          "field": "active",
+          "equals": true
+        },
+        {
+          "fields": {
+            "approved": {
+              "$path": "items"
+            },
+            "stage": "ready"
+          }
+        }
+      ],
+      "difficulty": "Beginner"
+    },
     {
       "id": "qualify-incoming-leads",
       "name": "Qualify incoming leads with AI",

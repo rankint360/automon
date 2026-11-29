@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-28",
+  "backend_tests": {
+    "passed": 15,
+    "command": "node --test --test-isolation=none tests/backend.test.mjs"
+  },
+  "local_http": {
+    "forged_identity_rejected": true,
+    "authenticated_save_read": true,
+    "execution_status": "succeeded",
+    "steps": 3,
+    "output": {
+      "approved": [
+        {
+          "name": "Ada",
+          "active": true
+        }
+      ],
+      "stage": "ready"
+    }
+  },
+  "hosted": {
+    "url": "https://flow-platform-launch-jv.mah-malik-0485.chatgpt.site",
+    "deployment_status": "succeeded",
+    "source_commit": "42cc90a3af861aa424f3c396d82ef11eda0ffa2d",
+    "database_binding": "DB",
+    "tables": [
+      "connections",
+      "execution_steps",
+      "executions",
+      "rate_limits",
+      "users",
+      "validations",
+      "workflows",
+      "workspaces"
+    ],
+    "identity_probe_status": 200,
+    "forwarded_identity_stripped": true,
+    "service_only_user": null,
+    "service_only_state_status": 401,
+    "sign_in_gate_and_provider_login_screen": "verified",
+    "signed_in_save_run_browser_test": "not completed: account login required"
+  }
+}

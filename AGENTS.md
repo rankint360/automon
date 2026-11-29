@@ -1,6 +1,6 @@
 # Working instructions
 
-- Keep this repository focused on the launch website and reusable integration/workflow catalogs.
+- Maintain the launch website, reusable catalogs, authenticated account workspace and bounded workflow services.
 - For every change, append a dated entry to `RECORD_REGISTER.md` and update `STATUS.md` with the outcome, checks performed and remaining limitations.
 - Maintain the distinction between browser-local preview behavior and production services. Do not claim authentication, billing, external authorization or execution is working until it is implemented and verified.
 - Edit shared renderers and `content/catalog.json`; generate detail routes with `python build.py` rather than maintaining copied pages.
@@ -8,3 +8,8 @@
 - Keep `dist/assets/` and `asset-provenance.json`; they allow a standalone rebuild without the reference archive.
 - Do not commit credentials, environment secrets, browser-local user data, the reference archive, crawler databases, temporary archives or runtime logs.
 - Preserve the Sites project identity in `.openai/hosting.json` when updating the existing private deployment. GitHub is the requested code-delivery repository; publication through Sites is a separate operation.
+
+- Production identity is trusted only behind Sites dispatch. Never bundle the loopback identity simulator or accept arbitrary caller identity headers through another ingress.
+- Use append-only schema migrations after application. Never create/alter migration-owned schema during request handling.
+- Backend changes require appropriate authorization, isolation, persistence and execution regression checks. Run `node --test --test-isolation=none tests/backend.test.mjs` for runtime/storage changes.
+- Keep runtime `.local/` databases, session state and service credentials out of Git and generated assets.
