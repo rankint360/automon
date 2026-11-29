@@ -2,61 +2,47 @@
 
 Updated: 2026-11-28 (America/Los_Angeles).
 
-**Backend foundation deployed privately, with database provisioning and API access boundary verified. Commercial launch is not complete.**
+**Connectors, encrypted credentials and scheduling are implemented; published to the owner-private preview with the hourly dispatcher enabled. Billing is parked by user request until final development.**
 
-Working brand: Flow. [GitHub](https://github.com/rankint360/automon). [Existing owner-private Site](https://flow-platform-launch-jv.mah-malik-0485.chatgpt.site/).
+Working brand: Flow. [GitHub](https://github.com/rankint360/automon). [Owner-private Site](https://flow-platform-launch-jv.mah-malik-0485.chatgpt.site/).
 
 ## Implemented
 
-| Area | Behavior | Evidence / boundary |
-| --- | --- | --- |
-| Authentication | Sites-managed ChatGPT sign-in/sign-out; APIs require trusted platform identity | Anonymous and cross-account access tests pass; production depends on Sites dispatch |
-| Database | D1 binding DB; migration-owned account, workspace, blueprint, planning, validation and execution tables | Local SQL persistence and isolation tested; all 8 tables verified on hosted D1 |
-| Saving | Atomic account-scoped snapshot writes with revision compare-and-swap | Stale saves return 409 without replacing rows |
-| Execution | Real manual execution of Manual Input, Filter Items and Set Fields | API and local HTTP tests produce expected output |
-| History | Persisted run input/output, status, step results and errors | Failure, ownership and idempotency tests pass |
-| Protection | Same-origin writes, bounded JSON, record limits, unsafe-key rejection and rate limits | Included in backend tests |
-| UI | Account hydration, database saves, managed sign-in links, Run dialog and execution results | Build/syntax checked; hosted sign-in gate and provider login screen verified; signed-in save/run browser test requires account login |
-
-44 routes: 20 core, 15 tool details (12 planned external connectors plus 3 executable core tools), and 9 workflow details. The new filter-active-records template is runnable without external credentials.
+| Area | Behavior / boundary |
+| --- | --- |
+| Authentication | Sites-managed ChatGPT identity; authenticated account APIs; loopback simulation excluded from production |
+| Database | D1 binding DB; append-only migrations, account isolation and atomic revision-checked workspace saves |
+| Execution | Three core operations and 11 external adapter types; bounded sequential execution, persisted steps and idempotency |
+| Credentials | AES-GCM encrypted account-bound vault; metadata-only listing, revocation and serialized OAuth refresh |
+| OAuth | Google Sheets/Gmail/Drive, GitHub and Slack flows; operator client credentials still required |
+| Scheduling | Whole-hour intervals, pause/resume, due-slot leases, deduplicated fires, missed-interval coalescing and heartbeat |
+| UI | Credential creation/revocation, node account selection, schedule creation/pause/resume, deferred billing screen |
+| Website | 45 routes: 21 core, 15 tool details and 9 workflow details; shared catalog/renderers and reused assets |
 
 ## Verification
 
-- `node --test --test-isolation=none tests/backend.test.mjs`: **15 passing tests**.
-- Tests cover authentication rejection, origins, user isolation, stale writes, SQL persistence after reopening, transformations, saved runs/steps, idempotency, explicit unsupported-connector failures, invalid configuration, limits, reserved keys, archives, null input and rate limiting.
-- Local HTTP smoke test authenticated with the explicit development simulation, rejected a forged identity header, saved/read a workflow and executed 3 steps. Output: approved Ada only, with stage ready.
-- Local identity simulation is loopback-only and excluded from the production Worker.
-- Previous browser evidence covers the initial 40-route frontend, 1,222 internal link references, 15 reused asset hashes and 8 mobile routes. This evidence is historical, not current backend browser coverage.
-- Browser automation initially timed out, then recovered. The hosted gate and Continue with ChatGPT link reached the provider login screen. No logged-in hosted save/run browser test was completed because account login is required.
+- **62 tests pass:** 15 backend regressions, 13 service tests, 33 mocked provider action contracts and one additional connector restriction test.
+- Coverage includes account isolation, stale saves, persistence, encryption/tampering, secret omission, OAuth ownership/expiry/reuse, refresh locking, restricted HTTP origins, generic provider errors, scheduler leasing/coalescing and a scheduled core workflow run.
+- Build, catalog/route checks, frontend and generated Worker syntax checks passed.
+- Local browser: saved/reloaded a disposable fake credential, revoked it, created a paused schedule, enabled then paused it, and observed no console errors. No real provider action was performed.
+- Connections, schedules and billing checked at 390px without horizontal overflow. See qa/services-responsive.json and qa/schedules-desktop.jpg.
+- Provider action contracts use mocks. Real OAuth authorization and external execution require service accounts/client credentials and remain unverified.
+- Previous production rollout verified the initial 8 D1 tables and stripped forged identity headers. Signed-in hosted save/run browser verification still requires account login.
 
-[Architecture/API](docs/BACKEND.md), [tests](tests/backend.test.mjs), [Record Register](RECORD_REGISTER.md).
+## Remaining work and limits
 
-## Remaining work
+Billing is deliberately deferred: no payment provider selected and no checkout, subscription or entitlement enforcement activated. Contact email delivery, inbound webhooks, durable queues, branching, retries, cancellation, teams, retention/deletion/backup controls, final company policies/brand/domain and commercial release checks remain pending.
 
-| Area | Remaining |
-| --- | --- |
-| Hosted account journey | Complete a signed-in hosted save/run browser test; deployment, 8 D1 tables, binding availability and anonymous API rejection are verified |
-| External connectors | OAuth/API authorization, encrypted credential vault, token refresh and executors; current external steps fail explicitly |
-| Orchestration | Schedules, webhooks, durable queues, branching, automatic retries, cancellation and monitoring |
-| Teams | Membership, invitations and roles; current records belong to individual accounts |
-| Billing/contact | Checkout, subscriptions, entitlements and email delivery; contact still downloads a draft |
-| Data operations | Final retention/deletion/backup policies and associated user controls |
-| Commercial release | Final brand, company policies, pricing, domain/audience and release checks |
+The hourly dispatcher is best effort, handles at most five due jobs per tick and is restricted to the owner-private Site. Disable PRIVATE_SCHEDULER_ENABLED before expanding the audience. A public/shared deployment needs separate verified service authentication. Pausing does not cancel an action already in flight.
 
-## Limits
+Runs: 25 steps, 64 KB input/output per step, 256 KB aggregate logs; provider requests time out after 10 seconds and reject redirects. No automatic retry of external writes. Postgres uses an approved PostgREST HTTPS gateway, not raw database TCP. Gmail creates drafts, without sending email. Drive handles small text only. HTTP Request requires an operator origin allowlist.
 
-Manual runs: 25 steps, 64 KB input, 64 KB step output, 256 KB aggregate data and 10 new runs/account/minute. No code evaluation, arbitrary SQL or network execution. Idempotent retries return the existing result. Interrupted runs are marked failed when read after two minutes; there is no automatic recovery queue.
+[Architecture/API](docs/BACKEND.md), [connector setup](docs/CONNECTORS.md), [scheduler operations](docs/SCHEDULER.md), [Record Register](RECORD_REGISTER.md).
 
-Workspace writes: 512 KB, 100 workflows, 200 structural validations, 100 connection planning labels and 60 writes/account/minute. Planning labels contain no credentials.
+Local databases, vault keys, environment secrets, reference archives and temporary packages are excluded from GitHub. Earlier browser-local blueprints require explicit import.
 
-The bulk crawler remains stopped. Reference archives and local runtime data are excluded from GitHub. Earlier browser-local blueprints are not silently uploaded: import an export explicitly.
+## Hosted connector/scheduler rollout
 
-Append a Record Register entry and update this status for every change. Do not equate a screen with a completed external service.
+Published source `62968c4c97a91c4db1e087a2595526b3ff7fde14` successfully on 2026-11-28 20:26 PST with environment revision 1. Native D1 inspection confirmed all 13 tables. Service-only POST tick returned 200; GET status read the same persisted heartbeat `cd6e12a6-662c-42f6-895b-51b6598507cb`, completed 0, failed 0. Account /api/state still returned 401 to service-only access.
 
-## Hosted rollout evidence
-
-Published on 2026-11-28 at 07:56 PST from source commit `42cc90a3af861aa424f3c396d82ef11eda0ffa2d`. Deployment succeeded without changing the owner-private audience. Native database inspection confirmed connections, execution_steps, executions, rate_limits, users, validations, workflows and workspaces.
-
-A live service-access probe returned 200 from /api/me with storage d1 and user null, even when forwarded identity headers were supplied. The platform stripped those headers. /api/state returned 401 without a visitor identity. Service access does not impersonate a signed-in user.
-
-See qa/backend-verification.json. GitHub delivery includes source, migrations, generated Worker/frontend, tests and updated records; runtime databases and credentials are excluded.
+Hourly dispatcher `Automation_61a1d609e2348191b47e2cd634b60395` is saved and enabled in America/Los_Angeles; first scheduled run 2026-11-28 21:00:43 PST. An unattended run has not yet been observed. This task uses the Sites plugin schedule, checks owner-private audience each time, and never enables paused workflow schedules. See qa/services-verification.json. Provider credentials and live consent/execution remain pending; billing remains parked.

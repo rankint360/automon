@@ -10,13 +10,13 @@ Local development strips supplied identity headers and injects a fixed simulated
 
 ## Storage and concurrency
 
-The D1 binding is DB. The schema-only migration is `drizzle/0000_backend.sql`, indexed by `drizzle/meta/_journal.json`. Sites applies hosted migrations during publication. The local adapter applies migrations to a separate SQLite database. Request handling never creates/alters tables.
+The D1 binding is DB. The schema-only migrations start with `drizzle/0000_backend.sql` and append `drizzle/0001_connectors_schedules.sql`, indexed by `drizzle/meta/_journal.json`. Sites applies hosted migrations during publication. The local adapter applies migrations to a separate SQLite database. Request handling never creates/alters tables.
 
 Tables: users, workspaces, workflows, validations, connections, executions, execution_steps and rate_limits. Records are keyed by authenticated owner. Execution history is separate from editable workspace snapshots.
 
 A workspace save supplies an expected revision. A D1 transaction first compares/updates that revision and assigns a unique write token. Every dependent delete/insert is guarded by that token in the same batch. A stale request cannot replace rows and returns 409. The client serializes saves and pauses after conflicts; export unsaved work and reload.
 
-Product records no longer use localStorage. Earlier local blueprints must be imported explicitly. Planning connections are labels only; credentials are not collected.
+Product records no longer use localStorage. Earlier local blueprints must be imported explicitly. Planning connections are labels only; secrets are stored separately in the encrypted credentials table.
 
 ## API
 
@@ -37,11 +37,11 @@ Mutations require matching Origin, X-Flow-Request: 1 and application/json. Cross
 - Filter Items / Filter items: `{path:"items",field:"active",equals:true}` selects matching records into `{items:[...]}`.
 - Set Fields / Set fields: `{fields:{approved:{"$path":"items"},stage:"ready"},keepInput:false}` builds an output object. Field lookup is bounded, checks own properties, and never evaluates code.
 
-Other connector nodes fail explicitly and stop the run. No arbitrary code, SQL, HTTP requests or third-party credentials are executed.
+Eleven adapter types execute through the encrypted vault; see CONNECTORS.md. Unsupported nodes fail explicitly. No arbitrary code or SQL is executed; HTTP destinations require operator allowlisting.
 
 ## Run semantics and bounds
 
-Runs are synchronous, bounded and manually triggered. A running row is saved before processing; terminal state and steps commit in a batch. Repeating a key/input returns the same run. Reusing a key with different workflow/input returns 409. Interrupted rows become failed on later reads after two minutes. There is no background queue or automatic retry.
+Runs are synchronous and bounded, triggered manually or by a due schedule. A running row is saved before processing; terminal state and steps commit in a batch. Repeating a key/input returns the same run. Reusing a key with different workflow/input returns 409. Interrupted rows become failed on later reads after two minutes. There is no background queue or automatic retry.
 
 Limits: 25 steps, 64 KB input, 64 KB step output, 256 KB aggregate data, 10 new runs/account/minute and 60 workspace writes/account/minute. Snapshots are at most 512 KB, 100 workflows, 200 validations and 100 planning labels. Node configuration is capped at 16 KB; reserved object keys and credential-shaped configuration keys are rejected. These are application limits, not provider-quota claims.
 
@@ -57,7 +57,7 @@ node scripts/dev.mjs
 Open the printed loopback URL and use the explicit development sign-in simulation. Local records are in ignored `.local/development.sqlite3`, separate from hosted D1.
 
 ```sh
-node --test --test-isolation=none tests/backend.test.mjs
+node --test --test-isolation=none tests/backend.test.mjs tests/services.test.mjs
 node --check src/app.js
 node --check worker/runtime.mjs
 python check.py
@@ -65,4 +65,4 @@ python check.py
 
 The build embeds static assets in dist/server/index.js. It excludes the identity simulator, runtime database and user data. Preserve Sites project identity and audience when publishing.
 
-External connectors, credential vault, scheduling/queues, shared teams, billing, email, commercial policies and final data-retention operations remain future work. Track hosted verification in STATUS.md.
+Credentials, OAuth and external adapters are described in CONNECTORS.md; schedule APIs and the private dispatcher in SCHEDULER.md. New tables: credentials, oauth_states, schedules, schedule_fires and scheduler_ticks. Billing is parked. Durable queues, inbound webhooks, shared teams, email delivery, commercial policies and final data-retention operations remain future work. Track hosted verification in STATUS.md.

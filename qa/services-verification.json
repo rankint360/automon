@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-28",
+  "sourceCommit": "62968c4c97a91c4db1e087a2595526b3ff7fde14",
+  "deployment": {
+    "id": "appgdep_6b0ba96d74b08191a13a52ba1ad344c1",
+    "project_id": "appgprj_6b0ad63ac628819199bd5a1e81738b4c",
+    "title": "Flow — Automation Platform",
+    "version_id": "appgprj_6b0ad63ac628819199bd5a1e81738b4c~appgver_cc255d3a1e748191b7dbf007b9caa9c2",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://flow-platform-launch-jv.mah-malik-0485.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b0addb0b2d0819195d8984454c37f3b",
+    "failure_message": null,
+    "env_set_revision": 1,
+    "updated_at": "2026-11-29T04:26:44.755017+00:00"
+  },
+  "databaseTables": 13,
+  "tests": {
+    "passed": 62,
+    "providerRequests": "mocked"
+  },
+  "browser": {
+    "environment": "loopback identity simulation",
+    "credential": "fake token saved/reloaded/revoked",
+    "schedule": "created paused, enabled, paused",
+    "consoleErrors": 0
+  },
+  "hostedProbe": {
+    "tickPostStatus": 200,
+    "tickId": "cd6e12a6-662c-42f6-895b-51b6598507cb",
+    "heartbeatReadStatus": 200,
+    "matchingPersistedHeartbeat": true,
+    "completed": 0,
+    "failed": 0,
+    "serviceOnlyAccountDataStatus": 401
+  },
+  "automation": {
+    "id": "Automation_61a1d609e2348191b47e2cd634b60395",
+    "enabled": true,
+    "cadence": "hourly best effort",
+    "timezone": "America/Los_Angeles",
+    "firstRun": "2026-11-28T21:00:43-08:00",
+    "unattendedRunObserved": false
+  },
+  "billing": "parked",
+  "liveExternalProviderVerification": false
+}

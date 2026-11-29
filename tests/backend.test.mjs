@@ -45,9 +45,9 @@ test('executions and steps are persisted; idempotent retries do not rerun',async
  assert.equal((await handleAPI(request('/api/runs/'+first.id,'bob'),{DB:db})).status,404);
  const different=await handleAPI(request(path,'alice','POST',{input:{name:'Different'}},{'Idempotency-Key':key}),{DB:db});assert.equal(different.status,409);db.close();
 });
-test('unsupported connectors fail explicitly and preserve failure history',async()=>{
+test('external connectors require an authorized credential and preserve failure history',async()=>{
  const db=openDatabase(),w=workflow([node('slack',{},'Send a message')]);await seed(db,'alice',w);
- const r=await (await handleAPI(request('/api/workflows/'+w.id+'/run','alice','POST',{input:{}},{'Idempotency-Key':crypto.randomUUID()}),{DB:db})).json();assert.equal(r.status,'failed');assert.match(r.error,/not executable/);assert.equal(r.steps[0].status,'failed');db.close();
+ const r=await (await handleAPI(request('/api/workflows/'+w.id+'/run','alice','POST',{input:{}},{'Idempotency-Key':crypto.randomUUID()}),{DB:db})).json();assert.equal(r.status,'failed');assert.match(r.error,/credential/);assert.equal(r.steps[0].status,'failed');db.close();
 });
 test('invalid node configuration fails a run without succeeding later steps',()=>{
  const r=executeWorkflow(workflow([node('set-fields',{fields:{x:{$path:'missing'}}}),node('manual')]),{});assert.equal(r.status,'failed');assert.equal(r.steps.length,1);assert.match(r.error,/not found/);

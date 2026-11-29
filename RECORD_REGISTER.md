@@ -91,3 +91,19 @@ The earlier page register/browser evidence describe the initial frontend deliver
 | REG-021 | 2026-11-28 07:56 PST | Published backend source 42cc90a3af861aa424f3c396d82ef11eda0ffa2d to existing owner-private Site | Deployment succeeded; native inspection confirmed all 8 D1 tables |
 | REG-022 | 2026-11-28 | Probed live identity boundary and managed sign-in | /api/me returned user null and storage d1 with forwarded identity stripped; /api/state rejected service-only access with 401; browser reached ChatGPT login |
 | REG-023 | 2026-11-28 | Updated records, architecture, contributor instructions and delivered backend to GitHub | 15 backend tests and local HTTP execution passed; signed-in hosted save/run browser verification still requires account login |
+
+## Connector and scheduling update — 2026-11-28
+
+| Record | Change | Verification / boundary |
+| --- | --- | --- |
+| REG-024 | Parked billing per user direction; updated billing screen | No provider selected or payment flow activated |
+| REG-025 | Added account-bound encrypted credential vault and append-only migration | AES-GCM/AAD, tampering, metadata omission, revoke/isolation tests pass; production key stored only in secret environment |
+| REG-026 | Added 11 external adapter types / 33 actions and protected OAuth/refresh flows | Mocked provider contracts pass; live provider credentials/consent still needed |
+| REG-027 | Added owned schedules, leasing, deduplicated fires and private dispatcher heartbeat | Persistence, pause/revision, coalescing and scheduled core execution tests pass; cloud activation follows deployed verification |
+| REG-028 | Added connections/node account/schedules UI and reusable route | 45 routes; 62 tests pass; fake-token save/reload/revoke and schedule enable/pause browser checks pass; 390px layouts have no overflow |
+
+Historical entries above describe earlier delivery states. Current capability and limitations are in STATUS.md. The app/schedules route is the 21st core route. Updated operator guidance: docs/CONNECTORS.md and docs/SCHEDULER.md.
+
+| REG-029 | 2026-11-28 | Published connector/scheduler source 62968c4c97a91c4db1e087a2595526b3ff7fde14 with environment revision 1 | Deployment succeeded; all 13 D1 tables verified; live tick/readback matched; service-only account access rejected with 401 |
+| REG-030 | 2026-11-28 | Enabled hourly Sites dispatcher Automation_61a1d609e2348191b47e2cd634b60395 | First scheduled run 21:00:43 PST; unattended run not yet observed; at most five due jobs/tick; owner-private audience enforced by task |
+| REG-031 | 2026-11-28 | Delivered relevant source, generated assets, migration, tests and evidence to GitHub | 62 tests pass; no credentials/local database included; live provider authorization and billing remain pending |

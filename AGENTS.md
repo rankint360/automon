@@ -13,3 +13,6 @@
 - Use append-only schema migrations after application. Never create/alter migration-owned schema during request handling.
 - Backend changes require appropriate authorization, isolation, persistence and execution regression checks. Run `node --test --test-isolation=none tests/backend.test.mjs` for runtime/storage changes.
 - Keep runtime `.local/` databases, session state and service credentials out of Git and generated assets.
+
+- Before expanding the Sites audience, disable PRIVATE_SCHEDULER_ENABLED and replace the private shared writer with verified service authentication. Preserve existing vault key versions.
+- Run both backend.test.mjs and services.test.mjs for vault, adapter or scheduling changes. Billing remains parked until the user resumes it.

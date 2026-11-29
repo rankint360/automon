@@ -12,7 +12,12 @@
         "Append a row",
         "Update a row"
       ],
-      "auth": "Google OAuth"
+      "auth": "Google OAuth",
+      "connector": true,
+      "parameterExample": {
+        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+        "range": "Sheet1!A1:C20"
+      }
     },
     {
       "id": "slack",
@@ -24,7 +29,14 @@
         "Find a channel",
         "Read messages"
       ],
-      "auth": "Slack OAuth"
+      "auth": "Slack OAuth",
+      "connector": true,
+      "parameterExample": {
+        "channel": "YOUR_CHANNEL_ID",
+        "text": {
+          "$path": "message"
+        }
+      }
     },
     {
       "id": "openai",
@@ -36,7 +48,14 @@
         "Classify text",
         "Summarize content"
       ],
-      "auth": "API key"
+      "auth": "API key",
+      "connector": true,
+      "parameterExample": {
+        "model": "YOUR_MODEL_ID",
+        "input": {
+          "$path": ""
+        }
+      }
     },
     {
       "id": "gmail",
@@ -48,7 +67,11 @@
         "Prepare a reply",
         "Add a label"
       ],
-      "auth": "Google OAuth"
+      "auth": "Google OAuth",
+      "connector": true,
+      "parameterExample": {
+        "messageId": "YOUR_MESSAGE_ID"
+      }
     },
     {
       "id": "notion",
@@ -60,7 +83,11 @@
         "Create a page",
         "Update a database item"
       ],
-      "auth": "Integration token"
+      "auth": "Integration token",
+      "connector": true,
+      "parameterExample": {
+        "pageId": "YOUR_PAGE_ID"
+      }
     },
     {
       "id": "airtable",
@@ -72,7 +99,12 @@
         "Create a record",
         "Update a record"
       ],
-      "auth": "Personal access token"
+      "auth": "Personal access token",
+      "connector": true,
+      "parameterExample": {
+        "baseId": "YOUR_BASE_ID",
+        "table": "YOUR_TABLE"
+      }
     },
     {
       "id": "github",
@@ -84,7 +116,13 @@
         "Create an issue",
         "Read pull requests"
       ],
-      "auth": "GitHub OAuth"
+      "auth": "GitHub OAuth",
+      "connector": true,
+      "parameterExample": {
+        "owner": "YOUR_OWNER",
+        "repo": "YOUR_REPO",
+        "number": "1"
+      }
     },
     {
       "id": "telegram",
@@ -96,19 +134,31 @@
         "Send a document",
         "Receive an update"
       ],
-      "auth": "Bot token"
+      "auth": "Bot token",
+      "connector": true,
+      "parameterExample": {
+        "chatId": "YOUR_CHAT_ID",
+        "text": {
+          "$path": "message"
+        }
+      }
     },
     {
       "id": "postgres",
       "name": "Postgres",
       "category": "Data",
-      "description": "Bring database records into a visible, understandable workflow.",
+      "description": "Connect a Postgres database through an approved PostgREST HTTPS gateway.",
       "actions": [
         "Select records",
         "Insert a record",
         "Update a record"
       ],
-      "auth": "Database credentials"
+      "auth": "PostgREST HTTPS gateway token",
+      "connector": true,
+      "parameterExample": {
+        "table": "YOUR_TABLE",
+        "filters": {}
+      }
     },
     {
       "id": "http-request",
@@ -120,7 +170,11 @@
         "POST a payload",
         "Set request headers"
       ],
-      "auth": "Depends on the service"
+      "auth": "Depends on the service",
+      "connector": true,
+      "parameterExample": {
+        "url": "https://YOUR_APPROVED_HOST/path"
+      }
     },
     {
       "id": "google-drive",
@@ -132,13 +186,17 @@
         "Upload a file",
         "Download a file"
       ],
-      "auth": "Google OAuth"
+      "auth": "Google OAuth",
+      "connector": true,
+      "parameterExample": {
+        "query": "trashed = false"
+      }
     },
     {
       "id": "webhook",
       "name": "Webhook",
       "category": "Development",
-      "description": "Design an event-driven workflow that starts with an incoming request.",
+      "description": "Inbound webhooks need a public authenticated ingress. This trigger remains deferred.",
       "actions": [
         "Receive a request",
         "Read its payload",

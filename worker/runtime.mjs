@@ -1,3 +1,4 @@
+import { serviceAPI, executeExternal, runtimeConnectorOps } from './services.mjs';
 // Hosted identity is injected by Sites dispatch. Never expose this Worker directly
 // through a second ingress that accepts caller-supplied identity headers.
 export class APIError extends Error {
@@ -71,7 +72,8 @@ function checkWorkflow(w){
     if(!object(n)||!identifier(n.id)||seen.has(n.id)||!identifier(n.app)||!text(n.name,100)||!text(n.operation,100)||!object(n.parameters)||bytes(n.parameters)>16384)fail(400,'INVALID_NODE','A step has invalid or duplicate identifiers, operation or configuration.');
     seen.add(n.id);noSecrets(n.parameters);
   }
-  return {id:w.id,name:w.name.trim(),nodes:w.nodes.map(n=>({id:n.id,app:n.app,name:n.name,operation:n.operation,parameters:n.parameters})),sourceTemplate:typeof w.sourceTemplate==='string'?w.sourceTemplate.slice(0,100):null,updated:now(),archived:Boolean(w.archived)};
+  for(const n of w.nodes)if(n.credentialId&&!identifier(n.credentialId))fail(400,'INVALID_CREDENTIAL_REFERENCE','Invalid credential reference.');
+  return {id:w.id,name:w.name.trim(),nodes:w.nodes.map(n=>({id:n.id,app:n.app,name:n.name,operation:n.operation,parameters:n.parameters,...(n.credentialId?{credentialId:n.credentialId}:{})})),sourceTemplate:typeof w.sourceTemplate==='string'?w.sourceTemplate.slice(0,100):null,updated:now(),archived:Boolean(w.archived)};
 }
 function cleanState(value){
   if(!object(value)||!object(value.profile)||!text(value.profile.name,80)||!text(value.profile.person,80))fail(400,'INVALID_PROFILE','Workspace and display names are required.');
@@ -149,13 +151,19 @@ export function executeWorkflow(workflow,input){
   return {status:'succeeded',output,error:null,steps};
 }
 const runSummary=r=>({id:r.id,workflowId:r.workflow_id,name:r.workflow_name,status:r.status,startedAt:r.started_at,finishedAt:r.finished_at,error:r.error});
+export async function executeConnectedWorkflow(env,owner,workflow,input){
+  inspectJSON(input);if(bytes(input)>65536)throw Error('Execution input exceeds 64 KB.');if(!workflow.nodes.length)throw Error('Add at least one step before running.');
+  let output=structuredClone(input),total=bytes(input),steps=[],started=Date.now();
+  for(const node of workflow.nodes){const before=output,t=Date.now();try{if(Date.now()-started>20000)throw Error('Execution time budget exceeded.');output=runtimeOperations[node.app]?executeNode(node,before):await executeExternal(env,owner,node,before);bounded(output);const weight=bytes(before)+bytes(output);if(total+weight>262144)throw Error('Execution data exceeds the 256 KB aggregate budget.');total+=weight;steps.push({node_id:node.id,name:node.name,status:'succeeded',input:before,output,duration_ms:Date.now()-t});}catch(error){steps.push({node_id:node.id,name:node.name,status:'failed',input:total+bytes(before)<=262144?before:null,output:null,error:error.message,duration_ms:Date.now()-t});return {status:'failed',output:null,error:error.message,steps};}}
+  return {status:'succeeded',output,error:null,steps};
+}
 async function runDetail(db,user,id){
   const r=await db.prepare('SELECT * FROM executions WHERE owner_id=? AND id=?').bind(user,id).first();if(!r)fail(404,'NOT_FOUND','Execution not found.');
   if(r.status==='running'&&Date.now()-Date.parse(r.started_at)>120000){r.finished_at=now();await db.prepare("UPDATE executions SET status='failed',finished_at=?,error='Execution was interrupted before completion.' WHERE owner_id=? AND id=? AND status='running'").bind(r.finished_at,user,id).run();r.status='failed';r.error='Execution was interrupted before completion.';}
   const steps=await db.prepare('SELECT * FROM execution_steps WHERE owner_id=? AND execution_id=? ORDER BY step_index').bind(user,id).all();
   return {...runSummary(r),input:parse(r.input_json),output:r.output_json?parse(r.output_json):null,steps:steps.results.map(s=>({...s,input:parse(s.input_json),output:s.output_json?parse(s.output_json):null,input_json:undefined,output_json:undefined,owner_id:undefined,execution_id:undefined}))};
 }
-async function startRun(db,user,workflowId,body,key){
+async function startRun(db,user,workflowId,body,key,env={DB:db}){
   if(!identifier(key))fail(400,'IDEMPOTENCY_REQUIRED','Send a valid Idempotency-Key header.');
   const existing=await db.prepare('SELECT id FROM executions WHERE owner_id=? AND request_key=?').bind(user.id,key).first();
   if(existing){const detail=await runDetail(db,user.id,existing.id);if(detail.workflowId!==workflowId||JSON.stringify(detail.input)!==JSON.stringify(own(body,'input')?body.input:{}))fail(409,'IDEMPOTENCY_REUSE','This request key was used for a different workflow or input.');return detail;}
@@ -166,7 +174,7 @@ async function startRun(db,user,workflowId,body,key){
   const id=crypto.randomUUID();
   const inserted=await db.prepare("INSERT OR IGNORE INTO executions(owner_id,id,workflow_id,workflow_name,request_key,status,started_at,input_json) VALUES(?,?,?,?,?,'running',?,?)").bind(user.id,id,workflowId,workflow.name,key,now(),JSON.stringify(input)).run();
   if(!inserted.meta.changes){const duplicate=await db.prepare('SELECT id FROM executions WHERE owner_id=? AND request_key=?').bind(user.id,key).first();return runDetail(db,user.id,duplicate.id);}
-  let result;try{result=executeWorkflow(workflow,input);}catch(e){result={status:'failed',output:null,error:e.message,steps:[]};}
+  let result;try{result=await executeConnectedWorkflow(env,user.id,workflow,input);}catch(e){result={status:'failed',output:null,error:e.message,steps:[]};}
   const statements=result.steps.map((s,i)=>db.prepare('INSERT INTO execution_steps(owner_id,execution_id,step_index,node_id,name,status,input_json,output_json,error,duration_ms) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(user.id,id,i,s.node_id,s.name,s.status,JSON.stringify(s.input),s.output===null?null:JSON.stringify(s.output),s.error||null,s.duration_ms));
   statements.push(db.prepare('UPDATE executions SET status=?,finished_at=?,output_json=?,error=? WHERE owner_id=? AND id=?').bind(result.status,now(),result.output===null?null:JSON.stringify(result.output),result.error,user.id,id));
   await db.batch(statements);return runDetail(db,user.id,id);
@@ -174,11 +182,18 @@ async function startRun(db,user,workflowId,body,key){
 export async function handleAPI(request,env){
   const path=new URL(request.url).pathname;
   try{
+    // This shared updater relies on the verified owner-private Sites gate and an
+    // explicit server flag. Never enable it on a public/shared-audience deployment.
+    if(path.startsWith('/api/internal/scheduler/')){if(!env.DB)fail(503,'DATABASE_UNAVAILABLE','Database is unavailable.');const shared=await serviceAPI(request,env,null,{readJSON,startRun:(db,user,w,b,k)=>startRun(db,user,w,b,k,env)});if(shared)return shared;}
     csrf(request);const user=identity(request);
-    if(path==='/api/me'&&request.method==='GET')return json({user,authentication:'sites-chatgpt',storage:env.DB?'d1':'unavailable',runtimeOperations});
+    if(path==='/api/me'&&request.method==='GET')return json({user,authentication:'sites-chatgpt',storage:env.DB?'d1':'unavailable',runtimeOperations:{...runtimeOperations,...runtimeConnectorOps}});
     if(!user)fail(401,'SIGN_IN_REQUIRED','Sign in with ChatGPT to access your workspace.');
     if(!env.DB)fail(503,'DATABASE_UNAVAILABLE','The database binding is not available.');
     await ensureAccount(env.DB,user);
+    if(/^\/api\/(credentials|oauth|schedules)(\/|$)/.test(path)){
+      if(!['GET','HEAD'].includes(request.method))await limitRate(env.DB,user.id,'write',60);
+      const service=await serviceAPI(request,env,user,{readJSON,startRun:(db,u,w,b,k)=>startRun(db,u,w,b,k,env)});if(service)return service;
+    }
     if(path==='/api/state'&&request.method==='GET')return json(await loadState(env.DB,user));
     if(path==='/api/state'&&request.method==='PUT'){await limitRate(env.DB,user.id,'write',60);return json(await writeState(env.DB,user,await readJSON(request)));}
     if(path==='/api/runs'&&request.method==='GET'){
@@ -186,10 +201,10 @@ export async function handleAPI(request,env){
       const rows=await env.DB.prepare('SELECT id,workflow_id,workflow_name,status,started_at,finished_at,error FROM executions WHERE owner_id=? ORDER BY started_at DESC LIMIT 100').bind(user.id).all();return json({runs:rows.results.map(runSummary)});
     }
     let match=path.match(/^\/api\/runs\/([a-zA-Z0-9_-]{1,100})$/);if(match&&request.method==='GET')return json(await runDetail(env.DB,user.id,match[1]));
-    match=path.match(/^\/api\/workflows\/([a-zA-Z0-9_-]{1,100})\/run$/);if(match&&request.method==='POST'){const run=await startRun(env.DB,user,match[1],await readJSON(request,73728),request.headers.get('idempotency-key'));return json(run,run.status==='running'?202:200);}
+    match=path.match(/^\/api\/workflows\/([a-zA-Z0-9_-]{1,100})\/run$/);if(match&&request.method==='POST'){const run=await startRun(env.DB,user,match[1],await readJSON(request,73728),request.headers.get('idempotency-key'),env);return json(run,run.status==='running'?202:200);}
     fail(404,'NOT_FOUND','API route not found.');
   }catch(error){
-    if(error instanceof APIError)return json({error:{code:error.code,message:error.message}},error.status);
+    if(error instanceof APIError||Number.isInteger(error.status)&&error.code)return json({error:{code:error.code,message:error.message}},error.status);
     const requestId=crypto.randomUUID();console.error('Backend request failed',requestId,error?.name||'Error');
     return json({error:{code:'SERVICE_ERROR',message:'The service could not complete this request.',requestId}},503);
   }

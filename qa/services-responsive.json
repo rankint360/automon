@@ -1,0 +1,17 @@
+[
+  {
+    "path": "/app/schedules/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/app/connections/",
+    "viewport": 390,
+    "width": 375
+  },
+  {
+    "path": "/app/billing/",
+    "viewport": 390,
+    "width": 375
+  }
+]

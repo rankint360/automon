@@ -19,6 +19,7 @@
   "/app/executions/",
   "/app/settings/",
   "/app/billing/",
+  "/app/schedules/",
   "/integrations/google-sheets/",
   "/integrations/slack/",
   "/integrations/openai/",

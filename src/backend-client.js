@@ -3,11 +3,11 @@ export async function api(path,{method='GET',body,key}={}){
   let data;try{data=await response.json();}catch{throw Error('The backend is unavailable. Please try again later.');}
   if(!response.ok){const error=Error(data.error?.message||'Request failed');error.status=response.status;error.code=data.error?.code;throw error;}return data;
 }
-export const backend={session:null,state:null,runs:[],error:null};
+export const backend={session:null,state:null,runs:[],credentials:[],oauth:{},schedules:[],dispatcherEnabled:false,error:null};
 let revision=0,queue=Promise.resolve(),blocked=false;
 try{
   backend.session=await api('/api/me');
-  if(backend.session.user){const data=await api('/api/state');backend.state=data.state;revision=data.revision;backend.runs=(await api('/api/runs')).runs;}
+  if(backend.session.user){const data=await api('/api/state');backend.state=data.state;revision=data.revision;backend.runs=(await api('/api/runs')).runs;const credentials=await api('/api/credentials');backend.credentials=credentials.credentials;backend.oauth=credentials.oauth;const schedules=await api('/api/schedules');backend.schedules=schedules.schedules;backend.dispatcherEnabled=schedules.dispatcherEnabled;}
 }catch(e){backend.error=e.message;}
 export function persist(state){
   const snapshot=structuredClone({profile:state.profile,workflows:state.workflows,validations:state.validations.slice(-200),connections:state.connections});
