@@ -1,0 +1,117 @@
+[
+  {
+    "file": "assets/brand/app-icon-192.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "a168f07305513a0839c075a528311ad12938eb0f5338993535b43f31d33aeb00"
+  },
+  {
+    "file": "assets/brand/app-icon-512.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "19f8f231d66435be660bc0a22d53e35afcfe03e3990369778c96027eeb19ff66"
+  },
+  {
+    "file": "assets/brand/apple-touch-icon-180.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "77950a2db81838fb9a33b984d2638f090ee3738263bc3e974c373525793974e5"
+  },
+  {
+    "file": "assets/brand/design-tokens.json",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "6382fd1f6083b90b58f378baf1e9c894a2a47733ee184d58548d04e18774c596"
+  },
+  {
+    "file": "assets/brand/favicon-128.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "09e2f38cd6c2d249ef2406b099038d298840987e691bc6944f32c51db4ba2fdd"
+  },
+  {
+    "file": "assets/brand/favicon-16.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "3427596910f98f3bce43cd94bca0b80e511618de7365dd83dda74e2d14d79f15"
+  },
+  {
+    "file": "assets/brand/favicon-256.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "6c737a6137da62ea38d0b01297da8719416c4dfdff59911da90399bb58ae6cee"
+  },
+  {
+    "file": "assets/brand/favicon-32.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "d3588a7c5408db75de13358dafb92d862418ee812a3612767ba78dca170d4bd6"
+  },
+  {
+    "file": "assets/brand/favicon-48.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "505dec706ca1cc44b5755c553b44abaf24b605d42b5d59ed69ca1d03a18e069c"
+  },
+  {
+    "file": "assets/brand/favicon-64.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "0acd7480452dbdd943ec5eb804610ae087c30f5477c97b1b8d17cc3e32b164df"
+  },
+  {
+    "file": "assets/brand/social-ink-1024.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "e189c3d8cde320be2513b64c091c847dff4f13ffff983dcd267812770f562cd7"
+  },
+  {
+    "file": "assets/brand/social-ink-256.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "482cb1fe1c45e34d28a913a09d34bb44b0f07a600edb3642bd144a0d85799f8f"
+  },
+  {
+    "file": "assets/brand/social-ink-400.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "ddc9ac776af087d612984ef5fda30f09d2df2a613c7e740044c58276c64be776"
+  },
+  {
+    "file": "assets/brand/social-ink-512.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "e77944ab623c6613d53de000d10089fa795e2ad9331e0cfdba820d99009d6779"
+  },
+  {
+    "file": "assets/brand/social-violet-1024.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "7095aa11b5e853a309e138beb689ecf01bacc6aa8ff386fcaafb2f91c81ead8f"
+  },
+  {
+    "file": "assets/brand/social-violet-256.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "6c737a6137da62ea38d0b01297da8719416c4dfdff59911da90399bb58ae6cee"
+  },
+  {
+    "file": "assets/brand/social-violet-400.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "fa718a75ce1dbe5c5ae3816911fb0a27ea1009b50600fedb83f0fc06137d0622"
+  },
+  {
+    "file": "assets/brand/social-violet-512.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "19f8f231d66435be660bc0a22d53e35afcfe03e3990369778c96027eeb19ff66"
+  },
+  {
+    "file": "assets/brand/taskento-design-system.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "fb55858173eb40113336de24acfc78258c2e8ec26dd7a73bd39b15d911b1f19e"
+  },
+  {
+    "file": "assets/brand/taskento-logo-dark.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "737d55678986001b8f8388e46264574eca18b54c2d81b7784f5569e9ca920787"
+  },
+  {
+    "file": "assets/brand/taskento-logo-light.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "21767f42b97a1ab3e2dc08e12d76943424b8751033747924c92a749aa9441fb7"
+  },
+  {
+    "file": "assets/brand/taskento-social-ink.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "a13cb2ee8caa673de887d2dff4b7571f240ab61302acd07da885d3566061aaed"
+  },
+  {
+    "file": "assets/brand/taskento-social-violet.png",
+    "source": "Original Taskento brand kit v1; user-selected identity",
+    "sha256": "eb5bf1d546ddb228629e9c63e2753e4105b61aca723201de7282b124d10acc7e"
+  }
+]

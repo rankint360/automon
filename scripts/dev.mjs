@@ -11,7 +11,7 @@ await mkdir(resolve(root,'.local'),{recursive:true});const DB=openDatabase(resol
 const keyPath=resolve(root,'.local/vault.key');let vaultKey;try{vaultKey=await readFile(keyPath,'utf8');}catch{vaultKey=randomBytes(32).toString('base64');await writeFile(keyPath,vaultKey,{flag:'wx',mode:0o600});}
 const developmentEnv={DB,VAULT_KEY_V1:process.env.VAULT_KEY_V1||vaultKey,PRIVATE_SCHEDULER_ENABLED:'true',SUPPORT_ADMIN_IDS:'local_builder'};
 const pulse=setInterval(()=>import('../worker/delivery.mjs').then(({drainQueue})=>drainQueue(developmentEnv,executeNode)).catch(()=>{}),15000);pulse.unref();
-const sessions=new Set(),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const sessions=new Set(),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json','.woff2':'font/woff2'};
 createServer(async(req,res)=>{try{
   const origin=`http://${host}:${port}`,url=new URL(req.url,origin);
   if(url.pathname==='/signin-with-chatgpt'||url.pathname==='/signout-with-chatgpt'){

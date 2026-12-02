@@ -1,0 +1,135 @@
+{
+  "brand": {
+    "name": "Taskento",
+    "domain": "taskento.com",
+    "version": "1.0",
+    "direction": "Connected-path T; clear, confident, approachable workflow automation"
+  },
+  "palette": {
+    "violet": "#6954F0",
+    "ink": "#161727",
+    "ivory": "#F7F6F2",
+    "lavender": "#EDE9FF",
+    "teal": "#17A58F"
+  },
+  "themes": {
+    "light": {
+      "background": "#F7F6F2",
+      "surface": "#FFFFFF",
+      "text": "#161727",
+      "mutedText": "#646477",
+      "border": "#DDDCE6",
+      "primary": "#6954F0",
+      "onPrimary": "#FFFFFF",
+      "selection": "#EDE9FF",
+      "successText": "#006B59",
+      "successBackground": "#DFF5E9",
+      "warningText": "#805000",
+      "warningBackground": "#FFF2CF",
+      "errorText": "#B32638",
+      "errorBackground": "#FFE8ED"
+    },
+    "dark": {
+      "background": "#161727",
+      "surface": "#222337",
+      "text": "#F7F6F2",
+      "mutedText": "#B6B4CA",
+      "border": "#3A3B50",
+      "primary": "#9885FF",
+      "onPrimary": "#161727",
+      "selection": "#332C59",
+      "successText": "#6EDDC2",
+      "successBackground": "#163C35",
+      "warningText": "#FFD279",
+      "warningBackground": "#44371E",
+      "errorText": "#FFA5B3",
+      "errorBackground": "#48232D"
+    }
+  },
+  "typography": {
+    "family": "Inter, system-ui, sans-serif",
+    "weights": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "sizesPx": {
+      "caption": 12,
+      "small": 14,
+      "body": 16,
+      "lead": 18,
+      "h4": 24,
+      "h3": 32,
+      "h2": 48,
+      "h1": 64
+    },
+    "lineHeight": {
+      "body": 1.5,
+      "heading": 1.1
+    },
+    "headingLetterSpacingEm": -0.025
+  },
+  "spacingPx": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64,
+    96
+  ],
+  "radiusPx": {
+    "input": 8,
+    "button": 12,
+    "card": 16,
+    "largePanel": 24,
+    "pill": 999
+  },
+  "layout": {
+    "maxContentWidthPx": 1200,
+    "sidebarWidthPx": 260,
+    "desktopGridColumns": 12,
+    "gutterPx": 24,
+    "breakpointsPx": {
+      "sm": 640,
+      "md": 768,
+      "lg": 1024,
+      "xl": 1280
+    }
+  },
+  "components": {
+    "buttonHeightPx": 44,
+    "inputHeightPx": 44,
+    "minimumTouchTargetPx": 44,
+    "primaryButton": "Violet fill with white text; dark theme uses dark text on lavender-violet",
+    "secondaryButton": "Transparent fill, ink text, 1px border",
+    "focusRing": "2px primary ring, 2px offset; always visible for keyboard input",
+    "status": "Use icon plus text; never color alone",
+    "icon": {
+      "sizePx": 24,
+      "strokePx": 1.75,
+      "style": "Rounded, simple, consistent outline"
+    }
+  },
+  "motion": {
+    "fastMs": 140,
+    "standardMs": 220,
+    "easing": "cubic-bezier(0.2,0,0,1)",
+    "reducedMotion": "Disable nonessential transitions"
+  },
+  "logoUsage": {
+    "clearspace": "At least half the top-bar height around all sides",
+    "minimumHorizontalWidthPx": 140,
+    "minimumSymbolWidthPx": 16,
+    "rules": [
+      "Preserve proportions",
+      "Use supplied violet, ink, white variants",
+      "Keep mark and wordmark together unless using avatar or favicon",
+      "Do not rotate, distort, add effects, or place over busy imagery"
+    ]
+  },
+  "generation": "Built-in image generation for visual assets; standard native PNG resizing for delivery sizes."
+}

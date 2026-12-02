@@ -21,4 +21,4 @@
 - Keep internet webhook reachability distinct from receiver implementation: preserve the owner-private Site gate and never share its service bearer with third-party providers.
 
 - Run tests/launch.test.mjs for conditional execution, restore, account lifecycle, retention, support or operations changes. Treat deletion receipts as authorization gates; do not silently recreate deleted workspace data.
-- The public name is undecided. Keep the configurable working label until the user selects a name. Individual-account launch excludes shared teams; never claim live OAuth, customer ingress, staffed support, infrastructure backup recovery or commercial policies are finalized without evidence.
+- The selected public name is Taskento. Use the shared Taskento assets and tokens; preserve existing wire formats and storage keys. Individual-account launch excludes shared teams; never claim live OAuth, customer ingress, staffed support, infrastructure backup recovery or commercial policies are finalized without evidence.

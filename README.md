@@ -1,6 +1,6 @@
-# AutoMon
+# Taskento
 
-A focused automation-platform website with authenticated database workspaces and a bounded workflow runner, using the downloaded n8n design reference. **Flow** is the configurable working brand.
+A focused automation-platform website with authenticated database workspaces and a bounded workflow runner, using the downloaded n8n design reference. **Taskento** is the selected public brand.
 
 **24 core launch routes + 15 generated tool details + 9 generated workflow details.**
 
@@ -57,4 +57,4 @@ For every update, append an entry to [RECORD_REGISTER.md](RECORD_REGISTER.md) an
 
 ## Launch controls
 
-Conditional steps, workspace backup/restore, paginated run export, retention, workspace deletion/restart, account operations and persisted support conversations are implemented. See [launch scope and configuration](docs/LAUNCH.md). The public name remains undecided, billing is parked and the Site remains owner-private. The recorded flow matrix distinguishes browser checks, isolated API tests and live-provider/hosted-login checks still pending.
+Conditional steps, workspace backup/restore, paginated run export, retention, workspace deletion/restart, account operations and persisted support conversations are implemented. See [launch scope and configuration](docs/LAUNCH.md). The public brand is Taskento, billing is parked and the Site remains owner-private. The recorded flow matrix distinguishes browser checks, isolated API tests and live-provider/hosted-login checks still pending.

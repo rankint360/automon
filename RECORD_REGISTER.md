@@ -1,4 +1,4 @@
-# AutoMon — Record Register
+# AutoMon â€” Record Register
 
 Created: 2026-11-28. Dates and recorded event times use America/Los_Angeles.
 
@@ -24,7 +24,7 @@ This register records scope, page coverage, implementation changes, verification
 
 ## Core launch page register
 
-These **20 core routes** satisfy the focused 20–30 launch-page scope. The generated catalog details below are additional URLs using shared page types.
+These **20 core routes** satisfy the focused 20â€“30 launch-page scope. The generated catalog details below are additional URLs using shared page types.
 
 | ID | Route | Purpose | Current state |
 | --- | --- | --- | --- |
@@ -72,7 +72,7 @@ All generated routes are enumerated in [route-manifest.json](route-manifest.json
 
 Append the next `REG-###` entry with date, change, affected files/routes, verification evidence and remaining limitations. Update the page register and route manifest when scope changes, and keep [STATUS.md](STATUS.md) synchronized.
 
-## Backend foundation update — 2026-11-28
+## Backend foundation update â€” 2026-11-28
 
 | Record | Change | Evidence / result | Remaining boundary |
 | --- | --- | --- | --- |
@@ -92,7 +92,7 @@ The earlier page register/browser evidence describe the initial frontend deliver
 | REG-022 | 2026-11-28 | Probed live identity boundary and managed sign-in | /api/me returned user null and storage d1 with forwarded identity stripped; /api/state rejected service-only access with 401; browser reached ChatGPT login |
 | REG-023 | 2026-11-28 | Updated records, architecture, contributor instructions and delivered backend to GitHub | 15 backend tests and local HTTP execution passed; signed-in hosted save/run browser verification still requires account login |
 
-## Connector and scheduling update — 2026-11-28
+## Connector and scheduling update â€” 2026-11-28
 
 | Record | Change | Verification / boundary |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ Historical entries above describe earlier delivery states. Current capability an
 | REG-030 | 2026-11-28 | Enabled hourly Sites dispatcher Automation_61a1d609e2348191b47e2cd634b60395 | First scheduled run 21:00:43 PST; unattended run not yet observed; at most five due jobs/tick; owner-private audience enforced by task |
 | REG-031 | 2026-11-28 | Delivered relevant source, generated assets, migration, tests and evidence to GitHub | 62 tests pass; no credentials/local database included; live provider authorization and billing remain pending |
 
-## Workflow delivery update — 2026-11-28
+## Workflow delivery update â€” 2026-11-28
 
 | Record | Change | Verification / boundary |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ Historical entries above describe their delivery dates. Current capabilities and
 | REG-037 | 2026-11-28 21:39 PST | Published workflow delivery source b47afbdf5dbd6edc4ad04f1512749c505adc8cba | Deployment succeeded; all 17 D1 tables verified; tick heartbeat matched; account/management access rejected service-only caller |
 | REG-038 | 2026-11-28 | Delivered all relevant code, migrations, generated build, tests and updated records to GitHub | 84 tests pass, local queued UI output verified; owner-private audience preserved and existing hourly dispatcher reused; public provider ingress/live external verification remain pending |
 
-## Individual-account launch controls — 2026-11-28
+## Individual-account launch controls â€” 2026-11-28
 
 | Record | Change | Evidence / boundary |
 | --- | --- | --- |
@@ -139,3 +139,17 @@ Current scope is 48 routes: 24 core + 15 generated tools + 9 workflow details. O
 | REG-045 | 2026-11-28 22:21 PST | Published launch-control source 0668f17a66d5a9b85631578c32e30a600320d8e5 | Deployment succeeded; all 21 D1 tables and service-only API rejection verified; published frontend hash matches tested build |
 | REG-046 | 2026-11-28 | Verified signed-in hosted save/reload, queue, three-step core output and Operations | QA workflow archived afterwards; no external actions or real-user data deletion; fresh identity-provider recovery and remaining live-provider journeys still pending |
 | REG-047 | 2026-11-28 | Delivered relevant source, generated build, migrations, tests and synchronized records to GitHub | 101 tests, 48 browser routes and 1392 links passed; no runtime database or credentials included; branding and billing remain pending/parked |
+
+
+## REG-048 — 2026-12-02 — Taskento identity applied
+
+Selected public brand Taskento applied to shared website/application renderers and 48 generated routes. Added original PNG logos, social artwork, favicons, Apple/app icons, manifest and design tokens. Added PNG/manifest MIME handling to local and deployed servers. Retained flow-blueprint-v1 and X-Flow headers for compatibility. Billing parked; Site audience unchanged.
+
+Validation: build.py/check.py and node --check passed; 101/101 automated tests passed; local desktop/mobile browser samples confirmed Taskento rendering and no document overflow. Prior full-route link evidence remains historical for interactions; fresh branding samples are documented in STATUS.md. Live provider tests and domain setup are not claimed.
+
+
+## REG-049 — 2026-12-02 — Branded private deployment and GitHub delivery
+
+
+Private Taskento deployment succeeded on 2026-12-02: source aee739e4ee347bb99eb302043b9601447fb8f311; deployment appgdep_6b0fe4c51a2c81918f192deda7704e3c; existing owner-private URL preserved. GitHub delivery uses the connected integration because shell credentials are unavailable.
+Taskento sources, original assets and generated output delivered together to rankint360/automon. Automated checks remain 101/101 passing; billing parked.
