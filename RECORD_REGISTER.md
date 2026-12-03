@@ -238,3 +238,8 @@ The Taskento branding was delivered to GitHub (6b75454d1374685ee87a4a8102421d716
 Added worker/standalone.mjs, pinned jose/Wrangler dependencies, independent asset build, preflight, own-account D1/domain/cron template, GitHub verification workflow and docs/SELF_HOSTING.md. JWT signature/issuer/audience/time/human-identity checks and stripped caller identity headers replace Sites trust at the new ingress. Native cron replaces HTTP/Sites scheduling; HTTP scheduler ingress stays closed. Webhook enablement is explicit. Existing schema and wire formats are reused; billing stays parked.
 
 Verification: 109/109 tests passed; standalone 48-route branding/canonical/login/file-exclusion checks passed; catalog/reused-asset integrity passed. Sandbox-safe module bundle passed. Standard local Wrangler dry-run blocked by native ancestor-directory permissions; Linux CI dry-run configured. Own hosting, Access/DNS/secrets, account migration, live provider/recovery and production cutover are not claimed. Existing private Site unchanged.
+
+
+## REG-051 — 2026-12-02 — Independent deployment package verified and delivered
+
+Pushed implementation to rankint360/automon main as 24295a56956dc69c993017e462a8cba5c7a4ee7a. GitHub Linux CI run 47027904615 completed successfully: clean dependency install, 109 tests, standalone 48-route build, catalog/assets and syntax checks, standard Wrangler dry-run. This resolves REG-050's Windows-only packaging limit. Run: https://github.com/rankint360/automon/actions/runs/47027904615. Deployment inputs and live acceptance remain pending per docs/SELF_HOSTING.md; billing parked and existing private Site unchanged.
