@@ -9,7 +9,7 @@
 - Do not commit credentials, environment secrets, browser-local user data, the reference archive, crawler databases, temporary archives or runtime logs.
 - Preserve the Sites project identity in `.openai/hosting.json` when updating the existing private deployment. GitHub is the requested code-delivery repository; publication through Sites is a separate operation.
 
-- Production identity is trusted only behind Sites dispatch. Never bundle the loopback identity simulator or accept arbitrary caller identity headers through another ingress.
+- Sites production identity is trusted only behind Sites dispatch. Independent hosting must use worker/standalone.mjs with verified Cloudflare Access JWTs and stripped caller identity headers. Never expose worker/runtime.mjs directly or bundle the loopback identity simulator.
 - Use append-only schema migrations after application. Never create/alter migration-owned schema during request handling.
 - Backend changes require appropriate authorization, isolation, persistence and execution regression checks. Run `node --test --test-isolation=none tests/backend.test.mjs` for runtime/storage changes.
 - Keep runtime `.local/` databases, session state and service credentials out of Git and generated assets.
@@ -22,3 +22,5 @@
 
 - Run tests/launch.test.mjs for conditional execution, restore, account lifecycle, retention, support or operations changes. Treat deletion receipts as authorization gates; do not silently recreate deleted workspace data.
 - The selected public name is Taskento. Use the shared Taskento assets and tokens; preserve existing wire formats and storage keys. Individual-account launch excludes shared teams; never claim live OAuth, customer ingress, staffed support, infrastructure backup recovery or commercial policies are finalized without evidence.
+
+- Independent hosting uses wrangler.example.jsonc copied to ignored wrangler.jsonc, a new owned D1 database and native scheduled events. Run npm test, npm run build:standalone, and the hosting preflight before deployment. Keep public HTTP scheduler ingress closed. Do not publish to Sites for independent-hosting-only preparation. Do not infer domain ownership, account migration or live Access verification from local tests.

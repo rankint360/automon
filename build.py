@@ -46,4 +46,6 @@ def build():
     print(f"Built {len(base)} routes using {len(DATA['integrations'])} tool records, {len(DATA['workflows'])} workflow records and {len(manifest)} reused assets.")
 if __name__=='__main__':
     build()
-    subprocess.run(['node',str(ROOT/'scripts/build-worker.mjs')],check=True,cwd=ROOT)
+    import sys
+    script='build-standalone.mjs' if '--standalone' in sys.argv else 'build-worker.mjs'
+    subprocess.run(['node',str(ROOT/'scripts'/script)],check=True,cwd=ROOT)

@@ -6,6 +6,7 @@ A focused automation-platform website with authenticated database workspaces and
 
 - [Current status and production blockers](STATUS.md)
 - [Record Register and page inventory](RECORD_REGISTER.md)
+- [Independent hosting and taskento.com deployment](docs/SELF_HOSTING.md)
 - [Owner-private hosted preview](https://flow-platform-launch-jv.mah-malik-0485.chatgpt.site/)
 
 ## Run locally
@@ -45,7 +46,7 @@ Add catalog records and rebuild to generate detail routes from the reusable rend
 
 Managed ChatGPT authentication, account-scoped SQL storage, revision-checked atomic saves, and real manual execution for Manual Input, Filter Items and Set Fields. Run history includes input, output, step results and explicit failures. The new Filter active records template runs without external credentials.
 
-Read [docs/BACKEND.md](docs/BACKEND.md) for API, trust boundary, migrations, limits and tests. Production uses Sites-managed D1/identity; local development uses separate SQLite and explicit identity simulation.
+Read [docs/BACKEND.md](docs/BACKEND.md) for API, trust boundary, migrations, limits and tests. The existing private preview uses Sites-managed D1/identity; local development uses separate SQLite and explicit identity simulation. The independent deployment target uses your Cloudflare account, D1, Access-verified identities and native Cron Triggers; it is prepared separately and has not been provisioned or cut over.
 
 Encrypted credential storage, 11 connector adapters, OAuth/refresh and interval scheduling are implemented. See [connector setup](docs/CONNECTORS.md) and [scheduler operations](docs/SCHEDULER.md). Live provider authorization remains unverified. Billing is parked by user request; durable queueing, retries, cancellation and signed inbound webhook receivers are now implemented. See [workflow delivery](docs/WORKFLOW_DELIVERY.md) for recovery semantics and private-ingress limits. Shared teams and email delivery remain pending. This is not a commercially complete platform. Earlier local blueprints are not silently uploaded; import an export explicitly.
 
@@ -54,6 +55,10 @@ The reference archive and runtime data are excluded from GitHub. Downloaded font
 ## Change tracking
 
 For every update, append an entry to [RECORD_REGISTER.md](RECORD_REGISTER.md) and refresh [STATUS.md](STATUS.md), including verification and limitations. Do not describe an implemented screen as an operational backend service.
+
+## Own hosting
+
+Run `npm ci`, `npm test` and `npm run build:standalone` to build the independent target. Follow [SELF_HOSTING.md](docs/SELF_HOSTING.md) to configure your account, taskento.com, authentication, database, secrets, migration/rollback and live acceptance checks. `npm run check:hosting` deliberately rejects unfilled placeholders; `npm run deploy:hosting` is an explicit operator action. No billing configuration is activated.
 
 ## Launch controls
 

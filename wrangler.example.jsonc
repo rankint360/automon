@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "taskento",
+  "main": "worker/standalone.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./standalone/public", "binding": "ASSETS", "run_worker_first": true, "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "taskento.com", "custom_domain": true }],
+  "d1_databases": [{ "binding": "DB", "database_name": "taskento-production", "database_id": "REPLACE_WITH_OWN_D1_DATABASE_ID", "migrations_dir": "drizzle" }],
+  "vars": {
+    "PUBLIC_ORIGIN": "https://taskento.com",
+    "ACCESS_ISSUER": "https://REPLACE_WITH_TEAM.cloudflareaccess.com",
+    "ACCESS_AUD": "REPLACE_WITH_ACCESS_APPLICATION_AUD",
+    "SCHEDULER_ENABLED": "false",
+    "PRIVATE_SCHEDULER_ENABLED": "false",
+    "PUBLIC_WEBHOOKS_ENABLED": "false",
+    "SUPPORT_ADMIN_IDS": "",
+    "VAULT_KEY_VERSION": "1"
+  },
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+}

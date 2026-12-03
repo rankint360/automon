@@ -1,6 +1,6 @@
 # Individual-account launch scope
 
-The public name is undecided. Flow remains a configurable working label in content/catalog.json. Billing is parked. This document distinguishes implemented software from setup and live verification needed before opening the platform to customers.
+The selected public name is Taskento. Billing is parked. This document distinguishes implemented software from setup and live verification needed before opening the platform to customers. The existing private Site and the prepared independent Cloudflare target have separate identity, database and scheduler configuration; see SELF_HOSTING.md before cutover.
 
 ## Implemented application paths
 
@@ -35,7 +35,7 @@ Browser QA uses an isolated ignored .local/launch-qa.sqlite3 database with expli
 
 | Requirement | Current boundary |
 | --- | --- |
-| Public name and branding | User explicitly deferred selection; configurable working label retained |
+| Public name and branding | Taskento identity and shared assets applied |
 | Company identity/contact and final policies | Not supplied; current pages describe preview behavior, not final commercial policies |
 | Customer audience/domain | Existing owner-private Site preserved; no public release performed |
 | Live OAuth/connector credentials | Operator/provider setup and real consent/action verification required |

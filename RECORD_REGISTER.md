@@ -1,18 +1,10 @@
-# AutoMon — Record Register
-
-
+# Taskento — Record Register
 
 Created: 2026-11-28. Dates and recorded event times use America/Los_Angeles.
 
-
-
 This register records scope, page coverage, implementation changes, verification and delivery. Append new entries for future changes; correct earlier entries explicitly rather than silently rewriting project history.
 
-
-
 ## Update register
-
-
 
 | Record | Date | Change / decision | Files or evidence | Result / limitation |
 
@@ -44,15 +36,9 @@ This register records scope, page coverage, implementation changes, verification
 
 | REG-013 | 2026-11-28 | Prepared and delivered the relevant source/build files to rankint360/automon | [GitHub repository](https://github.com/rankint360/automon) | Includes extracted assets and verification records; excludes the reference database, credentials and temporary runtime files |
 
-
-
 ## Core launch page register
 
-
-
 These **20 core routes** satisfy the focused 20–30 launch-page scope. The generated catalog details below are additional URLs using shared page types.
-
-
 
 | ID | Route | Purpose | Current state |
 
@@ -98,19 +84,11 @@ These **20 core routes** satisfy the focused 20–30 launch-page scope. The gene
 
 | PAGE-20 | `/app/billing/` | Preview usage and plan | Built; no billing service |
 
-
-
 ## Generated catalog page register
-
-
 
 Integration template: `/integrations/{id}/`. Records: Google Sheets, Slack, OpenAI, Gmail, Notion, Airtable, GitHub, Telegram, Postgres, HTTP Request, Google Drive and Webhook.
 
-
-
 Workflow template: `/workflows/{id}/`. Records:
-
-
 
 | ID | Blueprint |
 
@@ -132,23 +110,13 @@ Workflow template: `/workflows/{id}/`. Records:
 
 | `api-to-spreadsheet` | Bring an API response into a spreadsheet |
 
-
-
 All generated routes are enumerated in [route-manifest.json](route-manifest.json). Catalog actions are examples of planned connections, not verified production capabilities.
-
-
 
 ## Future update entry format
 
-
-
 Append the next `REG-###` entry with date, change, affected files/routes, verification evidence and remaining limitations. Update the page register and route manifest when scope changes, and keep [STATUS.md](STATUS.md) synchronized.
 
-
-
 ## Backend foundation update — 2026-11-28
-
-
 
 | Record | Change | Evidence / result | Remaining boundary |
 
@@ -168,11 +136,7 @@ Append the next `REG-###` entry with date, change, affected files/routes, verifi
 
 | REG-020 | Documented backend API, trust boundary, limits and updated build/preview commands | docs/BACKEND.md, STATUS.md and README | Hosted rollout and GitHub delivery follow verification |
 
-
-
 The earlier page register/browser evidence describe the initial frontend delivery. Current behavior and boundaries are in STATUS.md and docs/BACKEND.md.
-
-
 
 | Record | Date | Rollout / delivery update | Result / limitation |
 
@@ -184,11 +148,7 @@ The earlier page register/browser evidence describe the initial frontend deliver
 
 | REG-023 | 2026-11-28 | Updated records, architecture, contributor instructions and delivered backend to GitHub | 15 backend tests and local HTTP execution passed; signed-in hosted save/run browser verification still requires account login |
 
-
-
 ## Connector and scheduling update — 2026-11-28
-
-
 
 | Record | Change | Verification / boundary |
 
@@ -204,11 +164,7 @@ The earlier page register/browser evidence describe the initial frontend deliver
 
 | REG-028 | Added connections/node account/schedules UI and reusable route | 45 routes; 62 tests pass; fake-token save/reload/revoke and schedule enable/pause browser checks pass; 390px layouts have no overflow |
 
-
-
 Historical entries above describe earlier delivery states. Current capability and limitations are in STATUS.md. The app/schedules route is the 21st core route. Updated operator guidance: docs/CONNECTORS.md and docs/SCHEDULER.md.
-
-
 
 | REG-029 | 2026-11-28 | Published connector/scheduler source 62968c4c97a91c4db1e087a2595526b3ff7fde14 with environment revision 1 | Deployment succeeded; all 13 D1 tables verified; live tick/readback matched; service-only account access rejected with 401 |
 
@@ -216,11 +172,7 @@ Historical entries above describe earlier delivery states. Current capability an
 
 | REG-031 | 2026-11-28 | Delivered relevant source, generated assets, migration, tests and evidence to GitHub | 62 tests pass; no credentials/local database included; live provider authorization and billing remain pending |
 
-
-
 ## Workflow delivery update — 2026-11-28
-
-
 
 | Record | Change | Verification / boundary |
 
@@ -236,21 +188,13 @@ Historical entries above describe earlier delivery states. Current capability an
 
 | REG-036 | Updated architecture, setup, limits and contributor instructions; billing parked | All 84 tests pass; live third-party delivery/authorization remains unverified; hosted rollout and GitHub delivery follow |
 
-
-
 Historical entries above describe their delivery dates. Current capabilities and limits are in STATUS.md and docs/WORKFLOW_DELIVERY.md.
-
-
 
 | REG-037 | 2026-11-28 21:39 PST | Published workflow delivery source b47afbdf5dbd6edc4ad04f1512749c505adc8cba | Deployment succeeded; all 17 D1 tables verified; tick heartbeat matched; account/management access rejected service-only caller |
 
 | REG-038 | 2026-11-28 | Delivered all relevant code, migrations, generated build, tests and updated records to GitHub | 84 tests pass, local queued UI output verified; owner-private audience preserved and existing hourly dispatcher reused; public provider ingress/live external verification remain pending |
 
-
-
 ## Individual-account launch controls — 2026-11-28
-
-
 
 | Record | Change | Evidence / boundary |
 
@@ -268,11 +212,7 @@ Historical entries above describe their delivery dates. Current capabilities and
 
 | REG-044 | Kept billing parked and public branding pending per user response | Flow remains configurable working label; audience remains private; live provider/ingress/company/recovery setup recorded in docs/LAUNCH.md |
 
-
-
 Current scope is 48 routes: 24 core + 15 generated tools + 9 workflow details. Operations and Support are new core routes. Historical entries above retain their original delivery state; STATUS.md is current.
-
-
 
 | REG-045 | 2026-11-28 22:21 PST | Published launch-control source 0668f17a66d5a9b85631578c32e30a600320d8e5 | Deployment succeeded; all 21 D1 tables and service-only API rejection verified; published frontend hash matches tested build |
 
@@ -280,17 +220,21 @@ Current scope is 48 routes: 24 core + 15 generated tools + 9 workflow details. O
 
 | REG-047 | 2026-11-28 | Delivered relevant source, generated build, migrations, tests and synchronized records to GitHub | 101 tests, 48 browser routes and 1392 links passed; no runtime database or credentials included; branding and billing remain pending/parked |
 
-
-
-
-
 ## REG-048 — 2026-12-02 — Taskento identity applied
-
-
 
 Selected public brand Taskento applied to shared website/application renderers and 48 generated routes. Added original PNG logos, social artwork, favicons, Apple/app icons, manifest and design tokens. Added PNG/manifest MIME handling to local and deployed servers. Retained flow-blueprint-v1 and X-Flow headers for compatibility. Billing parked; Site audience unchanged.
 
-
-
 Validation: build.py/check.py and node --check passed; 101/101 automated tests passed; local desktop/mobile browser samples confirmed Taskento rendering and no document overflow. Prior full-route link evidence remains historical for interactions; fresh branding samples are documented in STATUS.md. Live provider tests and domain setup are not claimed.
 
+
+
+## REG-049 — 2026-12-02 — Prior branding delivery reference
+
+The Taskento branding was delivered to GitHub (6b75454d1374685ee87a4a8102421d71677b916d) and the existing owner-private Site. This entry preserves the prior delivery reference while reconciling the local register.
+
+
+## REG-050 — 2026-12-02 — Independent Taskento hosting preparation
+
+Added worker/standalone.mjs, pinned jose/Wrangler dependencies, independent asset build, preflight, own-account D1/domain/cron template, GitHub verification workflow and docs/SELF_HOSTING.md. JWT signature/issuer/audience/time/human-identity checks and stripped caller identity headers replace Sites trust at the new ingress. Native cron replaces HTTP/Sites scheduling; HTTP scheduler ingress stays closed. Webhook enablement is explicit. Existing schema and wire formats are reused; billing stays parked.
+
+Verification: 109/109 tests passed; standalone 48-route branding/canonical/login/file-exclusion checks passed; catalog/reused-asset integrity passed. Sandbox-safe module bundle passed. Standard local Wrangler dry-run blocked by native ancestor-directory permissions; Linux CI dry-run configured. Own hosting, Access/DNS/secrets, account migration, live provider/recovery and production cutover are not claimed. Existing private Site unchanged.
